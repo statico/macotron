@@ -9,6 +9,15 @@
         <language>en</language>
         <!-- newest first -->
         <item>
+            <title>1.0.13</title>
+            <sparkle:version>1.0.13</sparkle:version>
+            <sparkle:shortVersionString>1.0.13</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <pubDate>Tue, 01 Dec 2026 05:55:09 +0000</pubDate>
+            <description><![CDATA[<ul><li>Fan: add a 75% minimum speed</li></ul>]]></description>
+            <enclosure url="https://github.com/statico/macotron/releases/download/v1.0.13/Macotron-1.0.13.dmg" type="application/octet-stream" sparkle:edSignature="JP7jzhNc7xkzVBCI6BnBZiJT9E0jfX8XFL7WsTtO5OfrLTSLHDEN3k5JJtRrzT030WuWiK/epavo6FxtotP9AQ==" length="10566088" />
+        </item>
+        <item>
             <title>1.0.12</title>
             <sparkle:version>1.0.12</sparkle:version>
             <sparkle:shortVersionString>1.0.12</sparkle:shortVersionString>
