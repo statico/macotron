@@ -38,7 +38,7 @@ Native macOS host for JavaScript plugins.
 - [Screen tools](/docs/feature-screen-tools.html): Copy text or a QR code off the screen, pick colors, and tint, dim, or brighten the display.
 - [AI](/docs/feature-ai.html): Chat with Apple Intelligence, Claude, or Gemini, translate selected text, and where API keys go.
 - [Browser picker](/docs/feature-browser-picker.html): Open each link in the right browser, by host, or pick one from a panel every time.
-- [Fan control](/docs/feature-fan-control.html): See fan speed in the menu bar and keep the fans at or above 50% or 100% with the background helper.
+- [Fan control](/docs/feature-fan-control.html): See fan speed in the menu bar and keep the fans at or above 50%, 75%, or 100% with the background helper.
 - [Built-in plugins](/docs/feature-built-in-plugins.html): Every plugin that ships with Macotron, with one line on what it does and what it needs.
 
 ## API

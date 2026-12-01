@@ -19,6 +19,7 @@ const opts = macotron.plugin({
             default: "100",
             choices: [
                 { value: "50", label: "50%" },
+                { value: "75", label: "75%" },
                 { value: "100", label: "100%" },
             ],
         },
@@ -53,6 +54,7 @@ function menu(s) {
         rows.push("-");
     }
     rows.push(floorItem(s, "50%", 50));
+    rows.push(floorItem(s, "75%", 75));
     rows.push(floorItem(s, "100%", 100));
     rows.push("-");
     rows.push(floorItem(s, "System default", null));
@@ -127,6 +129,11 @@ macotron.command("Toggle Fan 50%", "Hold fans at half speed, or restore system d
     const s = snapshot();
     if (!s.controllable) return toggle();
     setFloor(s.floor === 50 ? null : 50);
+});
+macotron.command("Toggle Fan 75%", "Hold fans at three-quarter speed, or restore system default", () => {
+    const s = snapshot();
+    if (!s.controllable) return toggle();
+    setFloor(s.floor === 75 ? null : 75);
 });
 macotron.command("Toggle Fan 100%", "Hold fans at full speed, or restore system default", toggle);
 
