@@ -211,10 +211,11 @@ final class PluginStatusItem: NSObject {
             dropdown = bar
             PluginMenu.sync(bar, to: spec.menu, retaining: &menuKeep)
         }
-        // With no click handler the menu is the whole item, so hand it to
-        // AppKit: it anchors under the icon, highlights the button, and opens
-        // on the press. Doing it ourselves is what put the menu at the mouse.
-        item.menu = spec.onClick == nil ? dropdown : nil
+        // Never leave the menu on the item: on macOS 27 a right-click on an
+        // item that owns its menu sends AppKit into a button-tracking loop that
+        // never ends, and every other status item stops taking clicks.
+        // clicked() lends it for the length of each click instead.
+        item.menu = nil
         let button = item.button
         button?.target = self
         button?.action = #selector(clicked)

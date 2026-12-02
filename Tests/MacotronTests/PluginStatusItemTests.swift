@@ -91,9 +91,9 @@ struct PluginStatusItemTests {
         let file = try Self.writeIcon()
         defer { try? FileManager.default.removeItem(atPath: file) }
         #expect(paint("file", imagePath: file).image != base.image)
-        // menu is handed to AppKit only when there is no click handler
+        // the menu is only lent to AppKit during a click (see clicked())
         let entry = MenuBarEntry(title: "Row")
-        #expect(paint("menu", menu: [entry]).ownsMenu)
+        #expect(!paint("menu", menu: [entry]).ownsMenu)
         #expect(!paint("click", onClick: {}, menu: [entry]).ownsMenu)
         #expect(!base.ownsMenu)
     }
