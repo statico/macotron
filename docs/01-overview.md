@@ -60,7 +60,7 @@ Plugins can call `macotron.ai` for Claude, OpenAI, Gemini, or on-device Foundati
 
 ## Marketplace
 
-The in-app catalog installs built-in plugins. Settings also links to the GitHub topic search `topic:macotron-plugin`. Community listings are later.
+Settings → Plugins → Catalog has two segments. **Built-In** installs the plugins bundled with the app. **Community** lists GitHub repos tagged `macotron-plugin`; Macotron downloads, scans, and shows the source before you approve it. See [11-community-plugins.md](11-community-plugins.md).
 
 https://github.com/topics/macotron-plugin
 
@@ -90,7 +90,7 @@ JSC ships with macOS and has a JIT compiler. For automation glue code those wins
 
 ## Process Architecture
 
-Single process, thin surfaces:
+One app process with thin surfaces. Fan control adds a separate privileged helper (`MacotronHelper`), installed only when a plugin that needs it asks:
 
 ```
 ┌──────────────────────────────────────────────────────┐

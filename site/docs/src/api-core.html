@@ -66,7 +66,7 @@ macotron.command("Stand Up Now", "Show the reminder", () =&gt; {
 <p>Opens Settings → Plugins on this plugin, for example from a menu row that says "Settings…".</p>
 
 <h3>version: { app, api, modules }</h3>
-<p><code>api</code> is the semver of the plugin API, such as <code>"1.5.0"</code>. <code>modules</code> maps each native namespace (<code>window</code>, <code>panel</code>, and so on) to an integer version that goes up when that namespace changes. <code>app</code> is the Macotron version, such as <code>"0.7.7"</code>, or <code>"dev"</code> in a build without one.</p>
+<p><code>api</code> is the semver of the plugin API, such as <code>"1.7.0"</code>. <code>modules</code> maps each native namespace (<code>window</code>, <code>panel</code>, and so on) to an integer version that goes up when that namespace changes. <code>app</code> is the Macotron version, such as <code>"1.0.15"</code>, or <code>"dev"</code> in a build without one.</p>
 
 <h3>config(options: Record&lt;string, any&gt;): void</h3>
 <p>Legacy. Replaces Macotron's in-memory copy of <code>settings.json</code> until the next reload. Plugins should not call it. Use <code>plugin()</code> options.</p>
@@ -125,6 +125,7 @@ macotron.command("Stand Up Now", "Show the reminder", () =&gt; {
     <tr><td><code>media:changed</code></td><td>Now Playing changes</td><td><a href="/docs/api-media.html">macotron.media</a></td></tr>
     <tr><td><code>menubar:appearance</code></td><td>The menu bar switches between light and dark</td><td><a href="/docs/api-menubar.html">macotron.menubar</a></td></tr>
     <tr><td><code>panel:closed</code></td><td>A panel closes</td><td><a href="/docs/api-panel.html">macotron.panel</a></td></tr>
+    <tr><td><code>player:changed</code></td><td>The audio player's state changes</td><td><a href="/docs/api-player.html">macotron.player</a></td></tr>
     <tr><td><code>space:changed</code></td><td>The current desktop changes</td><td><a href="/docs/api-spaces.html">macotron.spaces</a></td></tr>
     <tr><td><code>system:idle</code>, <code>system:active</code></td><td>The user goes idle, and comes back</td><td><a href="/docs/api-idle.html">macotron.idle</a></td></tr>
     <tr><td><code>system:sleep</code>, <code>system:wake</code>, <code>system:lock</code>, <code>system:unlock</code></td><td>The Mac sleeps or wakes, or the screen locks or unlocks</td><td><a href="/docs/api-power.html">macotron.power</a></td></tr>

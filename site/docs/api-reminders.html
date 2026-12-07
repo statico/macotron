@@ -163,7 +163,7 @@
 <p>Returns <code>{ ok: false, error }</code> when the title is empty (<code>"title required"</code>), when Macotron has no access (<code>"unauthorized"</code>), or when the save fails.</p>
 
 <h3 id="complete-id-string-on-boolean-ok-boolean-error-string">complete(id: string, on?: boolean): { ok: boolean; error?: string }</h3>
-<p>Marks the reminder done. Pass <code>false</code> for <code>on</code> to mark it not done again. Returns <code>{ ok: false, error: "not found" }</code> for an unknown id, and <code>"unauthorized"</code> without access.</p>
+<p>Marks the reminder done. Pass <code>false</code> for <code>on</code> to mark it not done again. Returns <code>{ ok: false, error: "id required" }</code> for an empty id, <code>"not found"</code> for an unknown id, and <code>"unauthorized"</code> without access.</p>
 
 <div class="note"><p>Macotron needs Reminders access. The first call asks macOS to show the permission prompt: <code>list()</code> resolves with <code>[]</code> and <code>add()</code> returns <code>"unauthorized"</code> while the user decides. If access is denied, turn it on in System Settings → Privacy &amp; Security → Reminders.</p></div>
 

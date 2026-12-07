@@ -7,14 +7,16 @@ The user picks one directory as the Macotron workdir. That directory holds setti
 ```
 <user-chosen>/
   .git/
-  .gitignore          # ignores AGENTS.md, CLAUDE.md, .cache/
+  .gitignore          # ignores AGENTS.md, CLAUDE.md, .cache/, backups/
   settings.json       # launcher hotkey, UI prefs, plugin options
   README.md           # human (seeded once if missing)
   AGENTS.md           # app-owned — do not edit
   CLAUDE.md           # app-owned — do not edit
   plugins/
     *.js
-  .cache/             # bytecode (gitignored)
+  .cache/             # bytecode, macotron.d.ts (gitignored)
+  backups/            # plugins deleted from Settings (gitignored)
+  data/               # localStorage.json for plugins
 ```
 
 Only the path to this directory can live in UserDefaults (`pluginsDirectory`). All other settings live in `settings.json`.
@@ -51,11 +53,11 @@ The app watches the workdir. `settings.json` updates apply without reloading plu
 
 The workdir is a git repo for local versioning when Apple developer tools are present.
 
-- The app runs `git init` only if `xcode-select -p` succeeds (real git, not the CLT stub).
+- The app runs `git init` only if `xcode-select -p` succeeds (real git, not the CLT stub) and the workdir is not already inside a git repository.
 - Git is optional. The app and plugins work without it.
 - External agents create commits. The app does not create commits.
 - Commit often on `main`.
-- Do not commit secrets. Use `macotron.keychain` for API keys.
+- Do not commit secrets. Use a `password` option or `macotron.keychain` for API keys.
 
 ## App-Owned Agent Files
 
@@ -74,7 +76,7 @@ Content covers:
 - API summary
 - Git commit guidance (commit often on `main`, no secrets)
 
-`.gitignore` must list `AGENTS.md`, `CLAUDE.md`, and `.cache/` so those files stay out of the repo.
+`.gitignore` must list `AGENTS.md`, `CLAUDE.md`, `.cache/`, and `backups/` so those files stay out of the repo. The app adds any missing line and keeps the user's own lines.
 
 ## Human README
 

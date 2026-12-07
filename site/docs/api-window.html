@@ -242,7 +242,7 @@
 
 <h3 id="restore-entries-restored-number-missing-number">restore(entries): { restored: number, missing: number }</h3>
 <p>Moves windows back to saved frames. Each entry has <code>app</code>, and optionally <code>bundleID</code>, <code>title</code>, and <code>display</code>, plus a <code>frame</code> as in <code>move()</code>. Objects from <code>getAll()</code> work as entries, so you can save them to <code>localStorage</code> as they are.</p>
-<p>An entry matches by bundle id when both sides have one, and by app name otherwise. Within the app, it prefers an exact title, then a window whose title starts with the saved title, then the app's first window. Each window is used once. The result counts the entries that moved a window and the entries with no window to move.</p>
+<p>An entry matches by bundle id when both sides have one, and by app name otherwise. Within the app, it prefers an exact title, then a window whose title starts with the saved title, then the app's first window. Each window is used once. The result counts the entries that moved a window, and as <code>missing</code> the entries with no window to move or whose window did not move.</p>
 <div class="note"><p><code>display</code> is accepted but not used. Frames are absolute screen points, so a layout saved with an external display attached lands in the same place only when that display is in the same position.</p></div>
 <pre><code class="language-javascript"><span class="tok-fn">macotron</span>.command(<span class="tok-str">"Save layout"</span>, <span class="tok-str">""</span>, () =&gt; {
   localStorage.setItem(<span class="tok-str">"layout"</span>, JSON.stringify(<span class="tok-fn">macotron</span>.window.getAll()));

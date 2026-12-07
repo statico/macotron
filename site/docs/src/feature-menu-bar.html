@@ -36,7 +36,7 @@
 <p>See <a href="/docs/guide-permissions.html">Permissions</a> and <a href="/docs/guide-security.html">Security</a> for what each one asks of you.</p>
 
 <h2>Plugin status items</h2>
-<p>A plugin can put its own item in the menu bar. An item can show an SF Symbol, an image, or an SVG; a title with an optional second line; and a small graph. A click runs an action or opens a menu. Many built-in plugins work this way:</p>
+<p>A plugin can put its own item in the menu bar. An item can show an SF Symbol, an image, or an SVG; a title with an optional second line; and a small graph. A click runs an action or opens a menu; an item with both runs the action on a left click and opens the menu on a right or Control click. A menu row can also be a small live web page, which loads only while the menu is open. Many built-in plugins work this way:</p>
 <ul>
   <li><b>CPU, GPU and Memory Graph</b> (<code>cpu-graph.js</code>) and <b>System Metrics</b> (<code>system-metrics.js</code>): usage meters.</li>
   <li><b>Battery Meter</b> (<code>battery.js</code>) and <b>Bluetooth Device Levels</b> (<code>bluetooth.js</code>): charge levels.</li>
@@ -70,7 +70,7 @@ macotron.every(60_000, paint);</code></pre>
 <p>macOS can keep an item out of view in two ways, and Macotron tells you about both on the plugin's page in Settings → Plugins, under <b>Menu Bar</b>:</p>
 <ul>
   <li><b>You removed it.</b> Command-dragging an item out of the menu bar hides it for good. The plugin page says the item was removed and has a <b>Restore</b> button.</li>
-  <li><b>There is no room.</b> On a Mac with a notch, the menu bar runs out of space, and macOS does not draw the items that do not fit. To make room, Command-drag other items out of the menu bar, or move some into Control Center in System Settings.</li>
+  <li><b>There is no room.</b> On a Mac with a notch, the menu bar runs out of space, and macOS does not draw the items that do not fit. To make room, Command-drag other items out of the menu bar, or move some into Control Center in System Settings. The first time this happens after launch, a callout points at the notch; click it to open System Settings → Menu Bar.</li>
 </ul>
 <p>Settings → Permissions also lists <b>Menu Bar Items</b> while an item that a plugin asked for is hidden, either dragged out or switched off for Macotron in System Settings → Menu Bar. <b>Show…</b> puts back the items it can and opens the System Settings pane for the rest.</p>
 <div class="note"><p>A plugin can mark an item as fine to hide (<code>required: false</code>). Macotron does not warn about those.</p></div>

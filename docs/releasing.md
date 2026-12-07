@@ -46,6 +46,7 @@ Commits on `main` are signed. Your global git config signs with your key, and
 this repo's `author.name`/`author.email` make Claude Code the author. Use your
 own identity as committer, or GitHub cannot match the signature and shows
 Unverified.
+
 Vercel serves `site/` at the domain root, so pushing publishes
 https://macotron.statico.io/appcast.xml, which is the `SUFeedURL` baked into
 every shipped copy of the app. That branch push comes last, after the GitHub

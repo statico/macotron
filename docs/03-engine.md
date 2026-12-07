@@ -2,13 +2,14 @@
 
 ## Engine.swift — QuickJS Runtime
 
-`Engine` wraps a QuickJS runtime and context. It provides:
+`Engine` wraps one QuickJS runtime. Each plugin gets its own context on that runtime, so globals and the `macotron` object do not leak between plugins. A native call finds its plugin from the calling context (`pluginFile(ctx)`), which also holds after an `await`. It provides:
 
 - `evaluate(_ js:, filename:)` — Execute JS, returns `(output?, error?)`
 - `evaluateBytecode(_:, filename:)` — Run cached bytecode
 - `compileToBytecode(_:, filename:)` — Compile JS source to bytecode `Data`
 - `drainJobQueue()` — Process pending async jobs (promises and more)
-- `reset()` — Tear down context, cancel timers, re-create fresh
+- `reset()` — Tear down the plugin contexts, cancel timers, re-create fresh
+- `pluginContext(_ file:)` — The context for one plugin file
 - `addModule(_:)` / `registerAllModules()` — Register native modules
 - `commandRegistry` — Dictionary of registered JS commands
 - `pluginChecks` — Latest `macotron.checks()` rows, keyed by plugin filename
@@ -23,17 +24,20 @@ Module options come from the `modules` block in `settings.json`.
 ```swift
 protocol NativeModule: AnyObject {
     var name: String { get }
-    func register(in engine: Engine, options: [String: Any])
+    func setUp(in engine: Engine, options: [String: Any])     // once per reload
+    func register(in engine: Engine, options: [String: Any])  // once per plugin context
+    func cleanup()
+    func didReload()
 }
 ```
 
-Modules register C functions via `JS_SetPropertyStr` on the global `macotron` object.
+`setUp` holds the one-per-reload work: observers, timers, watchers. `register` only binds C functions via `JS_SetPropertyStr` on that context's `macotron` object.
 
 ## EventBus — Unified Event Dispatch
 
 `EventBus` manages JS callback registration and dispatch:
 
-- `on(_ event:, callback:, ctx:)` — Register a listener
+- `on(_ event:, callback:, ctx:)` / `off(...)` — Register or remove a listener
 - `emit(_ event:, engine:, data:)` — Fire an event, calling all listeners
 - `removeAllListeners()` — Tear down (called on reset)
 
@@ -52,7 +56,7 @@ App Launch
   +-- Ready.
 ```
 
-Any file change in the workdir triggers a hot reload. **Reload** clears all listeners, commands, menubar items, and panels. Then the engine re-executes every plugin from disk.
+A changed plugin file reloads only after the user approves it in Settings, or right away with Enable Hot Reloading on. **Reload** clears all listeners, commands, menubar items, and panels. Then the engine re-executes every plugin from disk.
 
 Bytecode caches under `.cache/` inside the workdir. That directory is gitignored.
 

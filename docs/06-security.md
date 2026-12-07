@@ -8,8 +8,13 @@ The first-run wizard does not demand permissions up front. The required set is t
 |---|---|---|
 | **Input Monitoring** | Baseline | Snippet expansion, window snap, and event taps |
 | **Accessibility** | Baseline | Move and focus windows |
+| **Automation** | Baseline | Apple events through System Events |
+| **Menu Bar Items** | Baseline | Shown only when macOS hides a plugin's menu bar item |
 | **Screen Recording** | Declared by a plugin | Capture the screen |
 | **Camera** | Declared by a plugin | Scan a QR code |
+| **Microphone** | Declared by a plugin | Record audio |
+| **Calendars** | Declared by a plugin | Read events |
+| **Background Helper** | Declared by a plugin | Fan-speed control (root helper) |
 
 A plugin declares what it needs in `macotron.plugin()`:
 
@@ -42,7 +47,7 @@ The feed lives at `https://macotron.statico.io/appcast.xml` and is fetched over 
 
 ## Secrets
 
-Store secrets in the macOS Keychain through `macotron.keychain`. Do not put API keys in plugin source, `settings.json`, or git history.
+Store secrets in the macOS Keychain, through a `password` option or `macotron.keychain`. Keychain keys are per plugin (`macotron.keychain/<file>/<key>`), so one plugin cannot read another's. Do not put API keys in plugin source, `settings.json`, or git history.
 
 ## Plugin integrity
 
@@ -57,8 +62,9 @@ install sheet names the repository and the author. See
 Reviewing a plugin that changed on disk does scan, because those bytes came from outside the bundle. The scan makes three on-device passes when Apple Intelligence is available; a failed scan or a missing model still lets you **Run Anyway**. Model findings that only complain about ordinary host APIs, titles, or the scanner wrapper are dropped. Static flags still fail `eval()`, keychain-plus-HTTP, curl/wget shells, prompt-injection comments, and a forged `<UNTRUSTED_PLUGIN_SOURCE>` closer. Sweep with `make scan`.
 
 `https://macotron.statico.io/blocked.json` lists SHA-256 hashes the app refuses
-to run. It is checked before the trust ledger and before hot reload, and it is
-cached on disk so an offline Mac still refuses. Delisting a repository stops
+to run, and GitHub owners whose repositories it refuses. It is checked before
+the trust ledger and before hot reload, refetched every 4 hours, and cached on
+disk so an offline Mac still refuses. Delisting a repository stops
 discovery; only this list stops code that is already installed.
 
 `make run/hot-reload` starts the app with Hot Reload already on, through the
@@ -79,6 +85,7 @@ The workdir `.gitignore` must ignore app-owned agent files and cache:
 AGENTS.md
 CLAUDE.md
 .cache/
+backups/
 ```
 
 Those agent files must not be edited. The app overwrites them on launch and on workdir refresh.
@@ -149,7 +156,7 @@ confirmed by the user.
 
 ## Version Control
 
-The workdir is a git repo. External agents commit changes. The app runs `git init` only. The app does not create commits.
+The workdir is a git repo when Apple developer tools are installed and it is not already inside one. External agents commit changes. The app runs `git init` only. The app does not create commits.
 
 Commit often on `main`. Do not commit secrets.
 
@@ -161,7 +168,7 @@ Commit often on `main`. Do not commit secrets.
 | Shell commands | **Ungated.** Enabling a plugin grants full shell access |
 | Secrets in repo | Keychain storage. Gitignore guidance in agent docs |
 | App-owned agent files edited by users | Banner plus overwrite. Files stay gitignored |
-| Third-party plugins | Bundled catalog plus hash ledger. Community listings later |
+| Third-party plugins | Bundled catalog, hash ledger, scan before install, blocklist of hashes and owners |
 | Plugin file rewritten on disk | SHA-256 in Keychain. Mismatch does not execute unless Hot Reload is on or the user overrides after a scan |
 | Screen or clipboard sent to models | Structured delimiters plus ignore-instructions framing |
 | `macotron://` deep links from other apps | Confirmation alert before dispatch. Payloads documented as untrusted |

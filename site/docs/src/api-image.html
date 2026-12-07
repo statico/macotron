@@ -22,6 +22,7 @@ if (!r.ok) macotron.notify.toast("Convert failed", r.error, { color: "error" });
 </ul>
 <p>The EXIF, GPS, and orientation tags go into the new file, so a photo stays the right way up.</p>
 <p>When the source cannot be read or the destination cannot be written, <code>ok</code> is <code>false</code> and <code>error</code> tells why. The promise does not reject.</p>
+<p>A missing path, or a format that is not one of the four, throws a <code>TypeError</code> at once. <code>"jpg"</code> and <code>"tif"</code> are also accepted.</p>
 
 <h2>See also</h2>
 <ul>

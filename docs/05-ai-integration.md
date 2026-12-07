@@ -35,7 +35,9 @@ await ai.stream(promptOrMessages, { system?, onChunk?, ... })  // Promise<string
 Multi-turn: pass the full message list each call. Persist history in plugin code
 (`localStorage` or `macotron.fs`). The host does not store chats.
 
-Store API keys in the Keychain through `macotron.keychain`, not in plugin source or git.
+Store API keys in the Keychain, not in plugin source or git: declare a `password` option, or use `macotron.keychain`, whose keys are per plugin.
+
+Default models: `claude-opus-5-5` for Claude and `gemini-2.5-flash` for Gemini. `temperature` is sent only when the plugin passes it.
 
 ## Foundation Models
 
@@ -51,7 +53,7 @@ The host does not run:
 - Module auto-fix loops
 - Agent progress UI
 
-External agents own planning, writing, testing, and repair. Macotron hot-reloads after disk changes.
+External agents own planning, writing, testing, and repair. Macotron reloads a changed plugin after the user approves it, or right away with Hot Reload on.
 
 ## Prompt Injection Mitigation
 

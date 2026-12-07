@@ -156,7 +156,7 @@ paint();
 <p><code>artwork</code>, when present, is the path of a JPEG cover in the temporary folder. Macotron looks the track up in the iTunes Search API by artist and title, so the cover can be missing or wrong for tracks that are not in Apple's catalog.</p>
 <p>When several apps report media, a playing app wins over a paused one, and a music player wins over a browser or chat app.</p>
 
-<div class="note"><p>Each read starts <code>/usr/bin/osascript</code>, so a call can take a moment. Macotron reuses a reading for 5 seconds. While a plugin listens for <code>media:changed</code>, a watcher keeps the reading current and calls return at once. The first read of a new track can arrive without <code>artwork</code>; the cover follows in <code>media:changed</code>.</p></div>
+<div class="note"><p>The first call reads Now Playing with <code>/usr/bin/osascript</code>, so it can take a moment. That call also starts a watcher, which keeps the reading current, so later calls return at once. The first read of a new track can arrive without <code>artwork</code>; the cover follows in <code>media:changed</code>.</p></div>
 
 <h2 id="controls">Controls</h2>
 <p>These send a command to the app that owns Now Playing. They return nothing; read <code>nowPlaying()</code> or wait for <code>media:changed</code> to see the result.</p>
@@ -175,7 +175,7 @@ paint();
 <h3 id="media-changed">media:changed</h3>
 <p>Fires when the play state, track, player, or artwork changes. The payload has the same shape as <code>nowPlaying()</code>.</p>
 
-<div class="note"><p>Macotron starts the watcher only when a plugin registers a <code>media:changed</code> listener while it loads. A listener added later, for example inside a timer, gets no events until the next reload. Register it at the top level of your plugin.</p></div>
+<div class="note"><p>The event needs the watcher. Macotron starts it when a plugin registers a <code>media:changed</code> listener while it loads, or on the first <code>nowPlaying()</code> call. A listener added later, for example inside a timer, gets no events until one of those happens. Register it at the top level of your plugin.</p></div>
 
 <h2 id="see-also">See also</h2>
 <ul>

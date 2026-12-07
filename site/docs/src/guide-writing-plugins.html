@@ -24,7 +24,7 @@ macotron.keyboard.on("Tile Left", "ctrl+opt+left", () =&gt; {
   <li><strong>Registrations.</strong> Calls such as <code>macotron.keyboard.on()</code>, <code>macotron.command()</code>, <code>macotron.menubar.status()</code>, <code>macotron.every()</code>, and <code>macotron.on()</code>. Make them at load time, at the top level of the file.</li>
   <li><strong>The first paint.</strong> A call at the bottom that draws the initial state, such as a menu bar item's first reading.</li>
 </ol>
-<p>Macotron loads every <code>.js</code> file in <code>plugins/</code> in alphabetical order. Each file runs in its own function scope, so a <code>const opts</code> in two plugins does not collide.</p>
+<p>Macotron loads every <code>.js</code> file in <code>plugins/</code> in alphabetical order. Each file runs in its own JavaScript context, so a <code>const opts</code> or a global in two plugins does not collide.</p>
 
 <h2>Hotkeys and launcher commands</h2>
 <p>A global hotkey works in any app. The first argument is its label in Settings, and the user can change the combination there.</p>
@@ -104,7 +104,7 @@ function start(ms) {
 <p>Store API keys and other secrets with a <code>password</code> option or <a href="/docs/api-keychain.html">macotron.keychain</a>, never in <code>localStorage</code> or the source.</p>
 
 <h2>API version pragma</h2>
-<p>The plugin API has a version, <code>macotron.version.api</code> (currently <code>1.6.0</code>). If your plugin uses a call added in a later version, say so in a comment in the first 20 lines:</p>
+<p>The plugin API has a version, <code>macotron.version.api</code> (currently <code>1.7.0</code>). If your plugin uses a call added in a later version, say so in a comment in the first 20 lines:</p>
 <pre><code class="language-javascript">// @macotron needs 1.5</code></pre>
 <p>Macotron loads the plugin only when its own API version is the same or higher. An older Macotron reports "Needs Macotron API 1.5" instead of failing partway. A file with no pragma counts as <code>needs 1.0</code>.</p>
 

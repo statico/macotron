@@ -181,6 +181,8 @@ console.log(<span class="tok-str">"chat: model ="</span>, opts.model);</code></p
     <tr><td><code>camera</code></td><td>The camera, such as scanning a QR code</td></tr>
     <tr><td><code>microphone</code></td><td>Recording audio</td></tr>
     <tr><td><code>calendar</code></td><td>Reading calendar events</td></tr>
+    <tr><td><code>automation</code></td><td>Driving another app with Apple events</td></tr>
+    <tr><td><code>menuBar</code></td><td>Keeping the plugin's menu bar items visible</td></tr>
     <tr><td><code>helper</code></td><td>Privileged work through the background helper, such as fan control</td></tr>
   </tbody>
 </table>
@@ -200,7 +202,7 @@ console.log(<span class="tok-str">"chat: model ="</span>, opts.model);</code></p
     <tr><td><code>password</code></td><td>Secure field with <strong>Set</strong> and <strong>Clear</strong></td><td>The secret, or <code>""</code></td></tr>
     <tr><td><code>file</code></td><td><strong>Choose…</strong> button for a file</td><td>Absolute path</td></tr>
     <tr><td><code>directory</code></td><td><strong>Choose…</strong> button for a folder</td><td>Absolute path</td></tr>
-    <tr><td><code>calendars</code></td><td>A checkbox for each of the user's calendars</td><td>Array of calendar names; needs Calendars access first</td></tr>
+    <tr><td><code>calendars</code></td><td>A checkbox for each of the user's calendars</td><td>Array of calendar names, empty for every calendar; needs Calendars access first</td></tr>
   </tbody>
 </table>
 <p>Every option takes these fields:</p>

@@ -14,7 +14,7 @@ for (const scheme of ["http", "https"]) {
 <h2>Opening</h2>
 
 <h3>open(url: string, bundleID?: string, profile?: string): boolean</h3>
-<p>Opens <code>url</code> in the app with this bundle ID, or in the system default app for the URL when you leave <code>bundleID</code> out. <code>profile</code> is passed to the app as <code>--profile-directory=&lt;profile&gt;</code>, which selects a profile in Chrome and other Chromium browsers. Returns <code>false</code> when the URL does not parse or no app has that bundle ID.</p>
+<p>Opens <code>url</code> in the app with this bundle ID, or in the system default app for the URL when you leave <code>bundleID</code> out. <code>profile</code> is a Chromium profile folder, such as <code>"Default"</code> or <code>"Profile 1"</code>. Macotron passes it as <code>--profile-directory=&lt;profile&gt;</code>, which works also when the browser is already running. It needs a <code>bundleID</code> and works only with Chrome and other Chromium browsers; other browsers start a second copy. Returns <code>false</code> when the URL does not parse or no app has that bundle ID.</p>
 
 <h2>Routing</h2>
 <p>Macotron can receive <code>http</code>, <code>https</code>, <code>mailto</code> and <code>macotron</code> links. It receives the first three only when it is the default handler for them; see <code>setDefaultHandler</code>.</p>

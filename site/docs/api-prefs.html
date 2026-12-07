@@ -154,7 +154,7 @@
 <h2 id="writing">Writing</h2>
 
 <h3 id="set-domain-string-key-string-value-any-boolean">set(domain: string, key: string, value: any): boolean</h3>
-<p>Writes <code>value</code> and saves the domain to disk. A <code>null</code> value deletes the key. Whole numbers are written as integers, other numbers as reals, and booleans as booleans. Returns <code>false</code> when the value is not a property list, for example an array that holds <code>null</code>, or when the write fails.</p>
+<p>Writes <code>value</code> and saves the domain to disk. A <code>null</code> value deletes the key. Whole numbers are written as integers, other numbers as reals, and booleans as booleans. Returns <code>false</code> when the value is not a property list, for example an array that holds <code>null</code>, or when the write fails. Throws a <code>TypeError</code> when <code>domain</code>, <code>key</code>, or <code>value</code> is missing.</p>
 <div class="note"><p>Most apps read their preferences when they start. An app that is already running can ignore a new value until it is restarted, and some system settings only take effect at the next login.</p></div>
 
 <h2 id="see-also">See also</h2>

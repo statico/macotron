@@ -161,7 +161,7 @@
 <p>Errors include <code>"Wrong PIN"</code>, <code>"Call pair(id) first so the TV shows a PIN"</code>, <code>"The PIN is the 4 numbers on the TV"</code>, <code>"No Companion service"</code> (the TV does not offer <code>_companion-link._tcp</code>), and <code>"No Apple TV"</code>.</p>
 
 <h3 id="paired-id-string-boolean">paired(id: string): boolean</h3>
-<p>Whether this Mac has a pairing stored for the TV. Pairings are kept by the TV's name, so renaming the TV means pairing again.</p>
+<p>Whether this Mac has a pairing stored for the TV. Pairings are kept by the TV's name, so renaming the TV means pairing again. It looks the id up in the last <code>list()</code> result and returns <code>false</code> when no <code>list()</code> has found that id yet. <code>unpair()</code> does the same lookup.</p>
 
 <h3 id="unpair-id-string-void">unpair(id: string): void</h3>
 <p>Forgets the pairing on this Mac. The TV keeps its side until you remove Macotron in Settings &gt; Remotes and Devices.</p>

@@ -32,6 +32,8 @@ interface LauncherItem {
     subtitle?: string;
     /** Bundle ID, e.g. `com.apple.Notes`. */
     app?: string;
+    /** File path; the row shows that file's Finder icon. */
+    path?: string;
     sfSymbol?: string;
     kind?: string;
     onClick?: () => void;
@@ -306,7 +308,8 @@ declare const macotron: {
     };
 
     notify: {
-        show(title: string, body: string, opts?: { sound?: boolean; subtitle?: string; id?: string }): void;
+        /** `url` opens when the banner is clicked. */
+        show(title: string, body: string, opts?: { sound?: boolean; subtitle?: string; id?: string; url?: string }): void;
         /** One-line HUD centered on the screen under the cursor. Default duration 3000ms. */
         toast(
             title: string,
@@ -318,14 +321,15 @@ declare const macotron: {
                 color?: "info" | "success" | "error" | "failure" | "warning" | string;
             }
         ): void;
+        toast(title: string, opts: { position?: "top" | "bottom"; duration?: number; sfSymbol?: string; color?: "info" | "success" | "error" | "failure" | "warning" | string }): void;
     };
 
     url: {
-        on(scheme: string, host: string | RegExp, callback: (event: { url: string; scheme: string; host: string; path: string; query?: string; sourceBundle?: string }) => void): void;
+        on(scheme: string, host: string | RegExp, callback: (event: { url: string; scheme: string; host: string; path: string; query: string; sourceBundle?: string }) => void): void;
         /** `profile` is a Chromium profile folder such as `Default` or `Profile 1`, passed as `--profile-directory`. Chromium browsers only. */
         open(url: string, bundleID?: string, profile?: string): boolean;
         setDefaultHandler(scheme: string): boolean;
-        onFallback(callback: (event: { url: string; scheme: string; host: string; path: string; query?: string; sourceBundle?: string }) => void): void;
+        onFallback(callback: (event: { url: string; scheme: string; host: string; path: string; query: string; sourceBundle?: string }) => void): void;
     };
 
     fs: {
@@ -383,7 +387,7 @@ declare const macotron: {
         list(): Array<{ abbr: string; body: string }>;
         set(abbr: string, body: string): void;
         remove(abbr: string): void;
-        insert(abbr: string): boolean;
+        insert(abbr: string): void;
         setExpansionEnabled(enabled: boolean): boolean;
         isExpansionEnabled(): boolean;
     };
@@ -408,7 +412,7 @@ declare const macotron: {
         setWifi(on: boolean): Promise<{ ok: boolean; available: boolean; on: boolean; ssid?: string; error?: string }>;
         bluetooth(): Promise<{
             on: boolean;
-            devices: Array<{ name: string; address: string; connected: boolean; battery?: number }>;
+            devices: Array<{ name: string; address: string; connected: boolean; battery: number | null }>;
         }>;
         setBluetooth(on: boolean): { ok: boolean; on: boolean; error?: string };
         /** AirDrop discovery. `contacts` is Contacts Only. */
@@ -577,7 +581,13 @@ declare const macotron: {
          */
         query(
             id: string,
-            handler: (query: string) => LauncherItem[] | Promise<LauncherItem[]>
+            handler: (query: string) => LauncherItem[] | Promise<LauncherItem[]>,
+            opts?: {
+                /** Runs a row from its id alone, e.g. a shortcut after a restart. */
+                run?: (rowId: string) => void;
+                /** Answers almost any text (file search): never leads the list, loses ties. */
+                secondary?: boolean;
+            }
         ): void;
         remove(id: string): void;
     };
@@ -814,7 +824,7 @@ declare const macotron: {
         };
         locale(): { language: string; region: string; measurement: "metric" | "us"; hour12: boolean };
         /**
-         * The time now in an IANA zone, e.g. `timeIn("Europe/London")` -> "18:42".
+         * The time now in an IANA zone or abbreviation, e.g. `timeIn("Europe/London")` -> "18:42".
          * There is no Intl in this runtime, so this is the way to format another
          * zone. `format` is a DateFormatter pattern and defaults to "HH:mm".
          * Returns "" for a zone macOS does not know.
@@ -879,7 +889,7 @@ declare const macotron: {
          * Fan floor. `available` means this Mac has fans, so RPM can be read;
          * `controllable` means a floor can be set right now, which needs the
          * background helper (install it from this plugin's Settings page with the
-         * `helper` permission). `floor` is 50 or 100 while Macotron is holding a minimum;
+         * `helper` permission). `floor` is the minimum in percent (1–100) while Macotron is holding one;
          * omitted means system default. Actual RPM is never forced below what
          * macOS already wants.
          */
@@ -932,7 +942,8 @@ declare const macotron: {
         status(
             id: string,
             opts: {
-                title: string;
+                /** Defaults to the id; pass "" for an icon-only item. */
+                title?: string;
                 subtitle?: string;
                 color?: string;
                 subtitleColor?: string;
@@ -962,6 +973,8 @@ declare const macotron: {
                  */
                 template?: boolean;
                 onClick?: () => void;
+                /** Called with true when the pointer enters the item, false when it leaves. */
+                onHover?: (hovering: boolean) => void;
                 /** Left-click runs `onClick` when set; right/ctrl-click opens this menu. */
                 menu?: MenuBarMenuItem[];
             }
@@ -1026,7 +1039,7 @@ declare const macotron: {
         setCRTEnabled(enabled: boolean): boolean;
         isCRTEnabled(): boolean;
         nightShift(): { on: boolean; strength?: number; available: boolean };
-        setNightShift(on: boolean | { strength?: number }): { ok: boolean; on: boolean; strength?: number; available: boolean; error?: string };
+        setNightShift(on: boolean | { on?: boolean; strength?: number }): { ok: boolean; on: boolean; strength?: number; available: boolean; error?: string };
         trueTone(): { on: boolean; available: boolean };
         setTrueTone(on: boolean): { ok: boolean; on: boolean; available: boolean; error?: string };
         grayscale(): { on: boolean; available: boolean };
@@ -1068,6 +1081,8 @@ declare const macotron: {
         focus(id: string): boolean;
         postMessage(id: string, data: any): void;
         onMessage(id: string, callback: (data: any) => void): void;
+        /** Messages from every panel this plugin opens; kept until reload. */
+        onMessage(callback: (data: any) => void): void;
     };
 
     config(options: Record<string, any>): void;

@@ -188,7 +188,7 @@ paint();
   <li><code>"stopped"</code>: nothing loaded. <code>url</code>, <code>title</code>, and the other strings are <code>null</code>.</li>
   <li><code>"loading"</code>: connecting or buffering.</li>
   <li><code>"playing"</code></li>
-  <li><code>"paused"</code></li>
+  <li><code>"paused"</code>: also where a file stops when it plays to its end. <code>url</code> stays set, so a plugin can tell the episode finished.</li>
   <li><code>"error"</code>: the stream did not load or dropped. <code>error</code> has AVFoundation's message. Macotron does not retry; call <code>play()</code> again.</li>
 </ul>
 <p><code>streamTitle</code> is the song a radio station sends in its ICY metadata, usually <code>Artist - Song</code>, or <code>null</code>. <code>position</code> and <code>duration</code> are seconds. <code>duration</code> is <code>null</code> for a live stream.</p>

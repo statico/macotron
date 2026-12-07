@@ -43,7 +43,7 @@
 <p>Turn it off when you finish, so a later change to a file has to be approved again.</p>
 
 <h2>The block list</h2>
-<p>Macotron downloads a published list of SHA-256 hashes of known-bad plugin code at launch, and keeps a copy on disk, so it works offline too. A blocked file does not load, does not install, and cannot be approved with <strong>Run Anyway</strong>, even with Hot Reload on.</p>
+<p>Macotron downloads a published list of SHA-256 hashes of known-bad plugin code, and of GitHub accounts whose plugins it refuses, at launch and every four hours after. It keeps a copy on disk, so it works offline too. A running plugin that turns up on the list is unloaded. A blocked file does not load, does not install, and cannot be approved with <strong>Run Anyway</strong>, even with Hot Reload on.</p>
 
 <h2>Secrets</h2>
 <p>Keep API keys in a <code>password</code> option, which Settings stores in the Keychain, or in <a href="/docs/api-keychain.html">macotron.keychain</a>. <code>settings.json</code> holds only a reference to the Keychain item, so you can commit it. Never put a key in plugin source, <code>localStorage</code>, or git.</p>

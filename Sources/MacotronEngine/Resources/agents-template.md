@@ -13,6 +13,7 @@ Macotron loads the plugins and runs them. The app does not write plugin code.
   `.cache/macotron.d.ts` is the full typed API; read it before guessing at a call.
 - `AGENTS.md` / `CLAUDE.md` — owned by Macotron. Overwritten on every launch.
 - `backups/` — copies of plugins deleted from Settings. Gitignored.
+- `data/localStorage.json` — what plugins save with `localStorage`. Do not edit while Macotron runs.
 - `.gitignore` — Macotron adds its own lines if they are missing and keeps the rest.
 
 ## Example plugins
@@ -115,7 +116,7 @@ If a plugin logs nothing at all it never ran. The usual causes:
 ## Plugins
 
 Put one `.js` file per plugin under `plugins/`. Each file runs in its own
-function scope, so `const opts` in two plugins does not collide.
+JavaScript context, so `const opts` or a global in two plugins does not collide.
 
 Register hotkeys at load time:
 
@@ -136,10 +137,13 @@ the body is sentence case; a bare state continues the title in lowercase:
 `toast("Night vision", "off")`, `toast("Layouts", "Saved 3 windows")`.
 
 Timers: `macotron.every(ms, fn)` repeats; `macotron.at("07:30", fn)` runs daily at a clock time.
-Events: `macotron.on(name, fn)` for `app:activated`, `audio:changed`,
-`clipboard:changed`, `display:changed`, `hid:input`, `media:changed`,
-`menubar:appearance`, `panel:closed`, `player:changed`, `space:changed`,
-`usb:changed`, `wifi:changed`.
+Events: `macotron.on(name, fn)` for `app:activated`, `app:launched`,
+`app:terminated`, `audio:changed`, `clipboard:changed`, `display:changed`,
+`hid:input`, `media:changed`, `menubar:appearance`, `panel:closed`,
+`player:changed`, `space:changed`, `system:active`, `system:idle`,
+`system:lock`, `system:unlock`, `system:sleep`, `system:wake`, `udp:message`,
+`usb:changed`, `wifi:changed`, `window:created`, `window:focused`.
+`macotron.off(name, fn)` removes a listener.
 
 Everything else -- windows, clipboard, http, audio, network, system toggles,
 screen, HID, QR, AI -- is typed in `.cache/macotron.d.ts`.
@@ -152,6 +156,15 @@ is drawn as-is unless `template: true`, which makes it a mask the bar tints.
 The bar's text color follows the wallpaper, not only the system theme, so a
 colored `svg` picks black or white from `menubar.isDark()`, never
 `system.darkMode()`, and repaints on the `menubar:appearance` event.
+
+With `onClick`, a left click runs it and a right or control click opens
+`menu`; without `onClick`, any click opens `menu`. A menu row takes `title`,
+`icon`, `onClick`, a nested `menu`, `dimmed`, or `buttons` (a row of buttons
+that keep the menu open). A row with `html` (and `width`/`height`) is a live
+web page instead of a title; it loads only while the menu is open.
+
+`menubar.isVisible(id)` is false when the user dragged the item out or the
+notch hides it. Macotron already warns about both, so few plugins need it.
 
 ## Style
 
@@ -254,8 +267,10 @@ const opts = macotron.plugin({
 // opts.apiKey === resolved secret string (or "")
 ```
 
-Option types: `string`, `text`, `boolean`, `number`, `keybinding`, `dropdown`, `calendars`
-(requires `choices: [{ value, label }]`), `password`, `file`, `directory`.
+Option types: `string`, `text`, `boolean`, `number`, `keybinding`, `dropdown`
+(requires `choices: [{ value, label }]`), `password`, `file`, `directory`, `calendars`
+(a checkbox list of the user's calendars; the plugin sees an array of titles,
+empty for all).
 
 Every option takes `label`, and optional `default`, `required` (Settings
 shows a "Needs setup" hint until it is set), and `help`, a sentence under
@@ -395,7 +410,8 @@ a git repository. If it is, commit to that repository. Git is optional.
 
 Plugins may call `macotron.ai.claude()`, `macotron.ai.anthropic()`,
 `macotron.ai.gemini()`, `macotron.ai.openai()`, or `macotron.ai.local()`.
-Prefer a `password` option for API keys (the user sets it in Settings);
-`macotron.keychain.get("anthropic-api-key")` also works for shared keys.
+Prefer a `password` option for API keys (the user sets it in Settings).
+`macotron.keychain` also works, but its keys are per plugin: one plugin cannot
+read a key another plugin stored.
 `ai.chat` / `ai.stream` accept a string or `[{role, content}]`. Use `stream` with
 `onChunk` for token updates. Save chat history yourself via `localStorage`.

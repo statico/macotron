@@ -56,7 +56,7 @@ Macotron runs on macOS 15 Sequoia and later. A few things need macOS 26 Tahoe: t
 
 ## What it Does
 
-The 75 built-in plugins do things like:
+The 76 built-in plugins do things like:
 
 - Extend quick search with files, contacts, or Apple Notes
 - Toggle extra-dark or red night vision mode
@@ -85,7 +85,7 @@ Everything hangs off a `macotron` global. Plugins are plain JavaScript on QuickJ
 
 | Namespace | What it covers |
 |---|---|
-| `window` | List, focus, move, tile, fullscreen, drag-to-edge snap, `flash()`, restore layouts |
+| `window` | List, focus, move, tile, fullscreen, drag-to-edge snap, `restore()` a tiled window, `flash()`, subrole and level |
 | `display` | Frames and scale, brightness, XDR, gamma LUT, CRT overlay, Night Shift, True Tone, grayscale |
 | `spaces` | Mission Control desktops; move a window when SIP allows |
 | `keyboard` | Global hotkeys overridable in Settings, modifier flags, hyper key |
@@ -104,7 +104,7 @@ Everything hangs off a `macotron` global. Plugins are plain JavaScript on QuickJ
 | `bonjour` / `udp` | Browse mDNS services; send and listen on IPv4 |
 | `appletv` | Discover Apple TVs, pair with the PIN they show, and send remote keys over Companion |
 | `usb` / `hid` | Enumerate devices; open a HID device, read and write reports |
-| `fs` | `read`, `readBytes`, `write`, `exists`, `list`, `watch`, `rename` |
+| `fs` | `read`, `readBytes`, `write`, `exists`, `list`, `watch`, `rename`, `open`, `reveal`, `trash` |
 | `files` | Millisecond name search over an in-memory file index you point at folders |
 | `spotlight` | Filename search via `mdfind`, filtered by folder and kind |
 | `shell` | Run a command through `/bin/zsh` |
@@ -113,13 +113,16 @@ Everything hangs off a `macotron` global. Plugins are plain JavaScript on QuickJ
 | `screen` / `ocr` / `qr` | Capture a display or region, `pickColor()` eyedropper, recognize text, scan and generate QR codes |
 | `camera` / `share` | List cameras, preview, snapshot; share sheet and AirDrop |
 | `audio` / `media` | Devices, volume, mute, record; Now Playing and transport controls |
+| `player` | Stream radio and podcasts with AVPlayer |
 | `calendar` / `reminders` | Upcoming events; list, add, and complete reminders |
 | `notes` / `contacts` | List and open Apple Notes; search contacts |
 | `homekit` / `dock` | Home scenes, run as shortcuts from a Shortcuts folder; Dock tile badges |
 | `shortcuts` / `url` | Run Shortcuts.app; route schemes and hosts, `setDefaultHandler`, `onFallback` |
 | `ax` | Focused element, selected text, tree walk, press, `setValue` |
 | `ai` | Apple Intelligence on-device, Claude, Gemini, OpenAI; chat and streaming |
-| `keychain` | `get`, `set`, `delete`, `has` for secrets that never touch `settings.json` |
+| `plist` / `prefs` | Read property lists; read and write app preferences without `defaults` |
+| `disks` / `image` / `speech` | List and eject disks; convert images; speak text |
+| `keychain` | `get`, `set`, `delete`, `has` for secrets that never touch `settings.json`; keys are per plugin |
 
 Plus, directly on `macotron`: `plugin()` for metadata, permissions, and typed Settings options; `command()` for launcher commands with text, number, and dropdown arguments; `on()` / `off()` for host events; `every()` and `at()` for interval and wall-clock jobs; `checks()` for status rows in Settings; `settings.open()`; `config()` for the host module config; and `log()` and `sleep()`. `localStorage` and `console` are globals.
 

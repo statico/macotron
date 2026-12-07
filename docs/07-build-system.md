@@ -39,11 +39,19 @@ The file indexer is a Rust crate in `Indexer/`; how it is built and bundled
 is in [12-file-index.md](12-file-index.md).
 
 
+`make` alone prints every target. The main ones:
+
 - `make build` — `cargo build` (indexer) + `swift build`
-- `make run` — Build, bundle into `.app`, open
 - `make bundle` — Build + codesign + copy resources and Sparkle.framework into `~/Applications/Macotron.app`
-- `make clean` — `swift package clean` + `cargo clean` + remove `.app` bundle
-- `make cleanprefs` — Reset UserDefaults (triggers first-run wizard)
+- `make run` — Bundle and launch (kills the running instance first)
+- `make check` — Typecheck-load plugins (`ARGS='plugins/foo.js'` optional)
+- `make trace` — Stream the app log to the terminal and `tmp/log`
+- `make scan` — Sweep the built-in plugins and `tmp/malware` with the plugin scanner
+- `make docs` / `make site` / `make serve` — Rebuild `site/docs`, re-sync `site/workdir/plugins`, serve `site/`
+- `make version` — Show the installed, released, and working-tree versions
+- `make release` / `make dmg` / `make publish` — See [releasing.md](releasing.md)
+- `make clean` — `swift package clean` + `cargo clean` + remove the `.app` bundle
+- `make cleanprefs` — Wipe UserDefaults and `~/Library/Application Support/Macotron` (triggers the first-run wizard)
 
 ## Workdir Path
 

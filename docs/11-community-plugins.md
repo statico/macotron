@@ -84,8 +84,14 @@ refuses. A blocked hash is checked before the
 trust ledger and before hot reload. Blocked bytes do not load, do not install,
 and cannot be approved with **Run Anyway**.
 
-Add an entry, publish the file, and every Mac stops running those bytes at the
-next launch.
+Add an entry, publish the file, and every Mac stops running those bytes at its
+next fetch: a plugin that turns out to be blocked is unloaded as soon as the
+fresh list lands.
+
+A daily workflow (`.github/workflows/plugin-scan.yml`) fetches every
+`macotron-plugin` repository's file and opens a "Needs review" issue for code
+that scores as suspicious. Nothing is blocked until a person reads it. See
+`SECURITY.md`.
 
 ## What Macotron does not do
 
@@ -104,3 +110,4 @@ next launch.
 | `Sources/MacotronEngine/PluginBlocklist.swift` | The block list and its cache |
 | `Sources/MacotronUI/CommunityBrowser.swift` | The Community tab |
 | `site/blocked.json` | The published block list |
+| `.github/workflows/plugin-scan.yml` | The daily community plugin scan |

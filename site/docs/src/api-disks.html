@@ -35,7 +35,7 @@ macotron.menubar.status("eject", { sfSymbol: "eject.fill", menu });</code></pre>
 <h2>Ejecting</h2>
 
 <h3>eject(path): Promise&lt;{ ok, error? }&gt;</h3>
-<p>Unmounts every volume on the disk that holds <code>path</code>, then ejects the disk. When an app keeps a file open on the volume, <code>ok</code> is <code>false</code> and <code>error</code> tells why.</p>
+<p>Unmounts every volume on the disk that holds <code>path</code>, then ejects the disk. When an app keeps a file open on the volume, <code>ok</code> is <code>false</code> and <code>error</code> tells why. A leading <code>~</code> in <code>path</code> expands to your home folder. A missing or empty <code>path</code> throws a <code>TypeError</code>.</p>
 
 <h2>See also</h2>
 <ul>
