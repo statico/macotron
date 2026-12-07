@@ -273,13 +273,14 @@ public final class WindowModule: NativeModule {
 
     // MARK: - AX Helpers
 
-    /// Build a JS object {id, title, app, frame, minimized} for a window.
+    /// Build a JS object {id, title, app, frame, minimized, subrole, level?} for a window.
     private static func windowToJS(
         _ ctx: OpaquePointer,
         pid: pid_t,
         index: Int,
         app: String,
-        win: AXUIElement
+        win: AXUIElement,
+        levels: [CGWindowID: Int]
     ) -> JSValue {
         let frame = WindowAX.frame(win)
         let id = WindowAX.windowID(pid: pid, index: index)
@@ -289,7 +290,8 @@ public final class WindowModule: NativeModule {
             "title": WindowAX.title(win),
             "app": app,
             "frame": frame.js,
-            "minimized": WindowAX.isMinimized(win)
+            "minimized": WindowAX.isMinimized(win),
+            "subrole": WindowAX.subrole(win)
         ]
         if let bundleID = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier {
             winDict["bundleID"] = bundleID
@@ -302,6 +304,7 @@ public final class WindowModule: NativeModule {
         // must outlive a single pass belongs on this instead.
         if let number = WindowAX.windowNumber(win) {
             winDict["number"] = Int(number)
+            if let level = levels[number] { winDict["level"] = level }
         }
         return JSBridge.newObject(ctx, winDict)
     }
@@ -312,10 +315,11 @@ public final class WindowModule: NativeModule {
     private static func jsGetAll(_ ctx: OpaquePointer) -> JSValue {
         let jsArr = JS_NewArray(ctx)
         var arrIdx: UInt32 = 0
+        let levels = WindowAX.levels()
 
         WindowAX.enumerate { runApp, i, win in
             let jsWin = windowToJS(ctx, pid: runApp.processIdentifier, index: i,
-                                   app: runApp.localizedName ?? "Unknown", win: win)
+                                   app: runApp.localizedName ?? "Unknown", win: win, levels: levels)
             JS_SetPropertyUint32(ctx, jsArr, arrIdx, jsWin)
             arrIdx += 1
         }
@@ -328,7 +332,8 @@ public final class WindowModule: NativeModule {
         guard let axWin = focusedAXWindow() else { return QJS_Null() }
         let pid = pid(of: axWin)
         let appName = NSRunningApplication(processIdentifier: pid)?.localizedName ?? "Unknown"
-        return windowToJS(ctx, pid: pid, index: WindowAX.index(of: axWin, pid: pid), app: appName, win: axWin)
+        return windowToJS(ctx, pid: pid, index: WindowAX.index(of: axWin, pid: pid), app: appName, win: axWin,
+                           levels: WindowAX.levels())
     }
 
     /// focus(id) -> bool — raise, unminimize, activate the owning app

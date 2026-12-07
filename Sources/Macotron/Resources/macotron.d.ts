@@ -156,6 +156,10 @@ declare const macotron: {
             minimized: boolean;
             /** The window server's own number. Unlike `id`, it survives a retitle, a raise, and another window closing. Host API 1.5 and newer. */
             number?: number;
+            /** The Accessibility subrole: "AXStandardWindow" for an ordinary window, or "AXDialog", "AXFloatingWindow", "AXSystemDialog", and so on. Empty when the app does not say. Host API 1.7 and newer. */
+            subrole: string;
+            /** The window server layer: 0 for a normal window, 3 for a floating one (picture-in-picture, utility panels). Absent when unknown. Host API 1.7 and newer. */
+            level?: number;
             /** Screen points, origin at the top-left of the main display, +y down. Same space as `move`. */
             frame: { x: number; y: number; width: number; height: number };
         }>;
@@ -169,6 +173,10 @@ declare const macotron: {
             minimized: boolean;
             /** The window server's own number. Unlike `id`, it survives a retitle, a raise, and another window closing. Host API 1.5 and newer. */
             number?: number;
+            /** The Accessibility subrole: "AXStandardWindow" for an ordinary window, or "AXDialog", "AXFloatingWindow", "AXSystemDialog", and so on. Empty when the app does not say. Host API 1.7 and newer. */
+            subrole: string;
+            /** The window server layer: 0 for a normal window, 3 for a floating one (picture-in-picture, utility panels). Absent when unknown. Host API 1.7 and newer. */
+            level?: number;
             /** Screen points, origin at the top-left of the main display, +y down. Same space as `move`. */
             frame: { x: number; y: number; width: number; height: number };
         } | null;

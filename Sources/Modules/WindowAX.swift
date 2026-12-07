@@ -61,6 +61,29 @@ enum WindowAX {
         return title
     }
 
+    /// What kind of window it is: AXStandardWindow, AXDialog, AXFloatingWindow,
+    /// AXSystemDialog, and so on. Empty when the app does not say.
+    static func subrole(_ win: AXUIElement) -> String {
+        var ref: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(win, kAXSubroleAttribute as CFString, &ref) == .success,
+              let subrole = ref as? String else { return "" }
+        return subrole
+    }
+
+    /// The window server layer of every window, by window number: 0 is a
+    /// normal window, 3 is floating (picture-in-picture, utility panels).
+    /// One window-server call covers a whole getAll.
+    static func levels() -> [CGWindowID: Int] {
+        guard let info = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] else { return [:] }
+        var out: [CGWindowID: Int] = [:]
+        for w in info {
+            if let n = w[kCGWindowNumber as String] as? Int, let l = w[kCGWindowLayer as String] as? Int {
+                out[CGWindowID(n)] = l
+            }
+        }
+        return out
+    }
+
     static func index(of win: AXUIElement, pid: pid_t) -> Int {
         let appRef = AXUIElementCreateApplication(pid)
         var windowsRef: CFTypeRef?

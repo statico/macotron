@@ -81,7 +81,7 @@ The 75 built-in plugins do things like:
 
 ## The API
 
-Everything hangs off a `macotron` global. Plugins are plain JavaScript on QuickJS, so there is no `npm`, no bundler, and no build step. The plugin-facing API is versioned: `macotron.version` is `{ app, api, modules }`, and `api` is currently `1.5.0`.
+Everything hangs off a `macotron` global. Plugins are plain JavaScript on QuickJS, so there is no `npm`, no bundler, and no build step. The plugin-facing API is versioned: `macotron.version` is `{ app, api, modules }`, and `api` is currently `1.7.0`.
 
 | Namespace | What it covers |
 |---|---|
