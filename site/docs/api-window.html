@@ -156,6 +156,8 @@
     <tr><td><code>display?</code></td><td>The id of the display that holds the window's center, the same id that <a href="/docs/api-display.html">macotron.display.list()</a> returns.</td></tr>
     <tr><td><code>minimized</code></td><td><code>true</code> while the window is in the Dock. Minimized windows are still listed.</td></tr>
     <tr><td><code>number?</code></td><td>The window server's own number. It stays the same for the life of the window. Use it to tell windows apart over time; the other calls still take <code>id</code>. Host API 1.5 and newer.</td></tr>
+    <tr><td><code>subrole</code></td><td>What kind of window it is, as the app reports it: <code>"AXStandardWindow"</code> for an ordinary window, or <code>"AXDialog"</code>, <code>"AXFloatingWindow"</code>, <code>"AXSystemDialog"</code>, and so on. The desktop is <code>"AXDesktop"</code>. Empty when the app does not say. Host API 1.7 and newer.</td></tr>
+    <tr><td><code>level?</code></td><td>The window server layer: <code>0</code> for a normal window, <code>3</code> for a floating one, such as a picture-in-picture or mini player window. Use it to tell a floating window from an ordinary one with the same title. Host API 1.7 and newer.</td></tr>
     <tr><td><code>frame</code></td><td><code>{ x, y, width, height }</code> in screen points, with the origin at the top-left of the main display and y going down.</td></tr>
   </tbody>
 </table>
