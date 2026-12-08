@@ -56,7 +56,7 @@ Macotron runs on macOS 15 Sequoia and later. A few things need macOS 26 Tahoe: t
 
 ## What it Does
 
-The 77 built-in plugins do things like:
+The 76 built-in plugins do things like:
 
 - Extend quick search with files, contacts, or Apple Notes
 - Toggle extra-dark or red night vision mode
