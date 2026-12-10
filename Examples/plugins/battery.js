@@ -4,7 +4,7 @@ const opts = macotron.plugin({
 });
 
 function minutesLabel(n) {
-    if (n == null || n < 0) return "";
+    if (n == null || n <= 0) return "";
     const h = Math.floor(n / 60);
     const m = n % 60;
     if (h && m) return h + "h " + m + "m";
@@ -27,10 +27,11 @@ function snapshot() {
     const charging = !!(bat && bat.charging);
     const pluggedIn = !!bat && bat.source === "ac";
     const toFull = bat && bat.timeToFull;
-    // kIOPSIsCharged says a battery is full when it can, but not always, so no
-    // minutes left to full, or 100%, on the adapter counts as charged too --
-    // otherwise the menu bar sits at "0m to full". Unknown is -1.
-    const charged = !!(bat && bat.charged) || (pluggedIn && (toFull === 0 || level >= 100));
+    // kIOPSIsCharged says a battery is full when it can, but not always, so
+    // 100%, or no minutes left near the top, on the adapter counts as charged
+    // too. Just after plugging in, timeToFull is also 0 for a while, before
+    // macOS has an estimate, so 0 alone at 32% is not "Charged".
+    const charged = !!(bat && bat.charged) || (pluggedIn && (level >= 100 || (toFull === 0 && level >= 95)));
     return {
         level,
         charging,

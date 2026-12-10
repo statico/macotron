@@ -80,6 +80,41 @@ struct BatteryTests {
         #expect(result.contains("Power adapter \u{00B7} Charged"))
     }
 
+    @Test("just plugged in at 32% reads Charging, not Charged")
+    func justPluggedInReadsCharging() throws {
+        // macOS reports 0 minutes to full until it has an estimate.
+        let result = try PluginHarness.eval(plugin: "battery.js", mock: #"""
+            var statusConfig = null;
+            var macotron = {
+                plugin: () => ({}),
+                system: {
+                    battery: () => ({
+                        level: 32,
+                        charging: true,
+                        charged: false,
+                        timeRemaining: -1,
+                        timeToFull: 0,
+                        source: "ac",
+                        lowPowerMode: false
+                    })
+                },
+                menubar: { status: (id, cfg) => { statusConfig = cfg; } },
+                url: { open: () => {} },
+                every: () => {},
+                command: () => {},
+                notify: { toast: () => {} }
+            };
+            """#, extra: #"""
+            JSON.stringify({
+                subtitle: statusConfig.subtitle,
+                menu: statusConfig.menu.map((row) => row === "-" ? "-" : row.title)
+            })
+            """#)
+        #expect(result.contains("\"subtitle\":\"Charging\""))
+        #expect(!result.contains("0m"))
+        #expect(result.contains("Power adapter \u{00B7} Charging"))
+    }
+
     @Test("time to full still shows while it is charging")
     func chargingShowsTimeToFull() throws {
         let result = try PluginHarness.eval(plugin: "battery.js", mock: #"""
