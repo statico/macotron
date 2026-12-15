@@ -54,6 +54,7 @@ func registerStandardModules(in engine: Engine) {
     engine.addModule(DisksModule())
     engine.addModule(ImageModule())
     engine.addModule(SpeechModule())
+    engine.addModule(OverlayModule())
     engine.addModule(HIDModule())
     engine.addModule(QRModule())
     engine.addModule(AXModule())

@@ -702,6 +702,19 @@ declare const macotron: {
         say(text: string, opts?: { voice?: string }): void;
     };
 
+    /** Click-through web layers over every screen, for pointers, highlights, and drawing. */
+    overlay: {
+        /** Open a layer on every screen. Returns its id. `pointer` (default true) sends `macotron:pointer` events to the page. */
+        open(opts: { html: string; id?: string; pointer?: boolean; hideCursor?: boolean }): string;
+        close(id: string): void;
+        /** While on, the layer takes clicks and drags instead of the app underneath. */
+        setInteractive(id: string, on: boolean): boolean;
+        setCursorHidden(id: string, on: boolean): boolean;
+        /** Delivered to the page as a `message` event. */
+        postMessage(id: string, data: any): void;
+        isOpen(id: string): boolean;
+    };
+
     hid: {
         list(filter?: HIDFilter | string): HIDDeviceInfo[];
         open(filter?: HIDFilter | string): (HIDDeviceInfo & { id: string }) | null;

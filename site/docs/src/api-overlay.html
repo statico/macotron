@@ -1,0 +1,60 @@
+<!-- title: macotron.overlay
+     summary: Draw a transparent web layer over every screen, such as a big pointer or a drawing.
+     group: API -->
+<h1>macotron.overlay</h1>
+<p class="lede">Put a transparent web page over every screen. Clicks go through it to the apps underneath, and the page can follow the mouse. Use it for a presentation pointer, highlights, or drawing on the screen.</p>
+
+<pre><code class="language-javascript">// A red dot follows the mouse while ctrl+opt+d is on.
+macotron.keyboard.on("Dot", "ctrl+opt+d", () =&gt; {
+  if (macotron.overlay.isOpen("dot")) return macotron.overlay.close("dot");
+  macotron.overlay.open({ id: "dot", html: `
+    &lt;div id="d" style="position:fixed;width:20px;height:20px;margin:-10px;border-radius:50%;background:red"&gt;&lt;/div&gt;
+    &lt;script&gt;
+      addEventListener("macotron:pointer", (e) =&gt; {
+        d.style.display = e.detail.onScreen ? "block" : "none";
+        d.style.left = e.detail.x + "px"; d.style.top = e.detail.y + "px";
+      });
+    &lt;/script&gt;` });
+});</code></pre>
+
+<h2>Layers</h2>
+
+<h3>open({ html, id?, pointer?, hideCursor? }): string</h3>
+<p>Opens a layer on every screen and returns its id. Each screen gets its own copy of the page, with a transparent background and the same size as the screen. The layer is above other windows, on every desktop, and does not take clicks.</p>
+<p><code>id</code> names the layer. When a layer with that id is open, it closes first. Without an id, Macotron makes one. <code>pointer</code> sends mouse events to the page; the default is <code>true</code>. <code>hideCursor</code> hides the system pointer while the layer is open, so the page can draw its own.</p>
+
+<h3>close(id): void</h3>
+<p>Closes the layer and shows the system pointer again. All layers close when plugins reload.</p>
+
+<h3>isOpen(id): boolean</h3>
+<p>Whether the layer is open.</p>
+
+<h3>setInteractive(id, on): boolean</h3>
+<p>While on, the layer takes clicks and drags, and the apps underneath do not get them. Use it while the user draws. Returns <code>false</code> when the layer is not open.</p>
+
+<h3>setCursorHidden(id, on): boolean</h3>
+<p>Hides or shows the system pointer. Returns <code>false</code> when the layer is not open.</p>
+
+<h3>postMessage(id, data): void</h3>
+<p>Sends <code>data</code> to the page on every screen. The page gets it as a <code>message</code> event, in <code>event.data</code>.</p>
+
+<h2>Pointer events</h2>
+<p>When <code>pointer</code> is on, each page gets a <code>macotron:pointer</code> event on <code>window</code> for each mouse move, drag, press, and release. <code>event.detail</code> has these fields:</p>
+<table>
+  <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>type</code></td><td><code>"move"</code>, <code>"drag"</code>, <code>"down"</code>, or <code>"up"</code>.</td></tr>
+    <tr><td><code>x</code>, <code>y</code></td><td>The pointer position in CSS pixels, from the top-left of this page's screen. On other screens the values are outside the page.</td></tr>
+    <tr><td><code>onScreen</code></td><td><code>true</code> on the page of the screen that has the pointer.</td></tr>
+    <tr><td><code>button</code></td><td><code>0</code> for the left button, <code>2</code> for the right button.</td></tr>
+    <tr><td><code>flags</code></td><td>The modifier keys that are held, such as <code>["opt"]</code>.</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><p>A screen that you attach after <code>open()</code> gets no layer until you open it again.</p></div>
+
+<h2>See also</h2>
+<ul>
+  <li><a href="/docs/api-panel.html">macotron.panel</a> for windows that take clicks and keys.</li>
+  <li>The <code>pointer.js</code> plugin: a big pointer that shows clicks and draws while you hold a key.</li>
+</ul>
