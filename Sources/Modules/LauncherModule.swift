@@ -191,7 +191,7 @@ public final class LauncherModule: NativeModule {
 
     /// A row id is often a file path, so only the first "/" after the prefix
     /// separates the provider from the row.
-    static func split(_ id: String) -> (provider: String, rowId: String)? {
+    public static func split(_ id: String) -> (provider: String, rowId: String)? {
         guard id.hasPrefix("launcher:") else { return nil }
         let rest = id.dropFirst("launcher:".count)
         guard let slash = rest.firstIndex(of: "/") else { return nil }

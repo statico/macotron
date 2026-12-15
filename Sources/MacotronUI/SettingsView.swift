@@ -172,17 +172,24 @@ public struct ModuleSummary: Identifiable {
     }
 }
 
+/// A `commandShortcuts` binding no plugin command owns: an app, a Macotron
+/// command, or a launcher row bound with ⌘K.
 public struct AppShortcutSummary: Identifiable {
     public let id: String
     public let name: String
     public let icon: NSImage?
     public var shortcut: String
+    /// The Shortcuts tab's Source column.
+    public var source: String
 
-    public init(id: String, name: String, icon: NSImage? = nil, shortcut: String = "") {
+    public init(
+        id: String, name: String, icon: NSImage? = nil, shortcut: String = "", source: String = "Applications"
+    ) {
         self.id = id
         self.name = name
         self.icon = icon
         self.shortcut = shortcut
+        self.source = source
     }
 }
 
@@ -340,6 +347,8 @@ public final class SettingsState {
 
     public func refreshAppShortcuts() {
         appShortcuts = loadAppShortcuts?() ?? []
+        // The Shortcuts tab can rebind this too; keep General's field in step.
+        showHotkeysHotkey = readShowHotkeysHotkey?() ?? showHotkeysHotkey
     }
 
     public func saveHotkey() {
@@ -1277,7 +1286,7 @@ public struct SettingsView: View {
     }
 
     private var shortcutsTab: some View {
-        AppShortcutsTab(state: state)
+        ShortcutsTab(state: state)
     }
 
     private func formRow<Content: View>(
@@ -2059,6 +2068,7 @@ struct CatalogSectionPicker: NSViewRepresentable {
 /// Escape-clears behaviour are what the HIG asks for and all of it ships.
 struct PluginSearchField: NSViewRepresentable {
     @Binding var text: String
+    var placeholder = "Filter plugins"
     /// A change focuses the field with the caret after the text.
     var focusRequest = 0
 
@@ -2066,7 +2076,7 @@ struct PluginSearchField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSSearchField {
         let field = NSSearchField()
-        field.placeholderString = "Filter plugins"
+        field.placeholderString = placeholder
         field.controlSize = .small
         field.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         field.sendsSearchStringImmediately = true

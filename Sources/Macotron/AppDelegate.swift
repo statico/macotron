@@ -469,17 +469,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.buildPluginSummaries() ?? []
         }
         settingsState.loadAppShortcuts = { [weak self] in
-            guard let self else { return [] }
-            let table = CommandShortcuts.load(from: self.workspace.readSettings()["commandShortcuts"])
-            return table.bindings.keys.compactMap { id -> AppShortcutSummary? in
-                guard self.engine.commandRegistry[id] == nil,
-                      HostCommands.definition(for: id) == nil,
-                      let app = self.appSearchProvider.entry(bundleID: id) else { return nil }
-                return AppShortcutSummary(
-                    id: app.bundleID, name: app.name, icon: app.icon, shortcut: table.combo(for: id)
-                )
-            }
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            self?.commandBindings() ?? []
         }
         settingsState.searchInstalledApps = { [weak self] query in
             guard let self else { return [] }
@@ -1308,19 +1298,46 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func currentShortcutClaims() -> [ShortcutConflicts.Claim] {
-        let table = CommandShortcuts.load(from: workspace.readSettings()["commandShortcuts"])
-        let apps = table.bindings.keys.compactMap { id -> AppShortcutSummary? in
-            guard engine.commandRegistry[id] == nil,
-                  HostCommands.definition(for: id) == nil,
-                  let app = appSearchProvider.entry(bundleID: id) else { return nil }
-            return AppShortcutSummary(id: app.bundleID, name: app.name, icon: app.icon, shortcut: table.combo(for: id))
-        }
-        return ShortcutConflicts.claims(
+        ShortcutConflicts.claims(
             launcher: resolveHotkey(),
-            apps: apps,
-            modules: settingsState.moduleSummaries,
-            commandShortcuts: table
+            apps: commandBindings(),
+            modules: settingsState.moduleSummaries
         )
+    }
+
+    /// Every `commandShortcuts` entry, all of which `installCommandShortcuts`
+    /// registers, except plugin commands: those list under their plugin.
+    private func commandBindings() -> [AppShortcutSummary] {
+        let table = CommandShortcuts.load(from: workspace.readSettings()["commandShortcuts"])
+        let hits = launcherModule?.allHits() ?? []
+        return table.bindings.compactMap { id, combo -> AppShortcutSummary? in
+            guard engine.commandRegistry[id] == nil, ShortcutConflicts.normalize(combo) != nil else { return nil }
+            if let host = HostCommands.definition(for: id) {
+                return AppShortcutSummary(id: id, name: host.name, shortcut: combo, source: "Macotron")
+            }
+            if let app = appSearchProvider.entry(bundleID: id) {
+                return AppShortcutSummary(id: id, name: app.name, icon: app.icon, shortcut: combo)
+            }
+            if let hit = hits.first(where: { $0.id == id }) {
+                return AppShortcutSummary(
+                    id: id, name: hit.title, icon: hit.image ?? fileIcon(hit.path), shortcut: combo, source: "Launcher"
+                )
+            }
+            // A live row, like a quick-search file, is gone once the launcher
+            // closes, so name it from its id.
+            guard let row = LauncherModule.split(id) else {
+                return AppShortcutSummary(id: id, name: id, shortcut: combo, source: "Launcher")
+            }
+            let isFile = row.rowId.hasPrefix("/")
+            return AppShortcutSummary(
+                id: id,
+                name: isFile ? FileManager.default.displayName(atPath: row.rowId) : row.rowId,
+                icon: isFile ? fileIcon(row.rowId) : nil,
+                shortcut: combo,
+                source: "Launcher"
+            )
+        }
+        .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     private func handleCommandShortcut(_ commandId: String) {

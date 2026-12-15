@@ -83,4 +83,36 @@ struct ShortcutConflictsTests {
         let claims = ShortcutConflicts.claims(launcher: "cmd+space", apps: [], modules: [plugin])
         #expect(!ShortcutConflicts.pluginHasConflict("demo.js", in: claims))
     }
+
+    @Test("entries list every source with the store it writes, cleared plugin hotkeys included")
+    func entriesCoverEverySource() {
+        let plugin = ModuleSummary(
+            filename: "w.js",
+            title: "Windows",
+            description: "",
+            options: [ModuleOption(key: "grid", label: "Grid", type: "keybinding", currentValue: "")],
+            hotkeys: [PluginCommandSummary(id: "w.js/Left", name: "Left Half", shortcut: "none")],
+            commands: [PluginCommandSummary(id: "w.js/Zoom", name: "Zoom", shortcut: "cmd+shift+z")]
+        )
+        let rows = [
+            AppShortcutSummary(id: "com.apple.Safari", name: "Safari", shortcut: "cmd+1"),
+            AppShortcutSummary(id: "launcher:files//tmp/a.pdf", name: "a.pdf", shortcut: "cmd+2", source: "Launcher"),
+            AppShortcutSummary(id: HostCommands.quitID, name: "Quit Macotron", shortcut: "cmd+3", source: "Macotron"),
+        ]
+        let entries = ShortcutConflicts.entries(launcher: "opt+space", apps: rows, modules: [plugin])
+        #expect(entries.map(\.target) == [
+            .launcherHotkey,
+            .command("com.apple.Safari"),
+            .command("launcher:files//tmp/a.pdf"),
+            .command(HostCommands.quitID),
+            .pluginHotkey("w.js/Left"),
+            .command("w.js/Zoom"),
+            .option(file: "w.js", key: "grid"),
+        ])
+        #expect(entries.map(\.source) == ["Macotron", "Applications", "Launcher", "Macotron", "Windows", "Windows", "Windows"])
+        // Cleared rows stay listed but never conflict.
+        #expect(ShortcutConflicts.claims(launcher: "opt+space", apps: rows, modules: [plugin]).count == 5)
+        #expect(entries.filter { ShortcutConflicts.matches($0, query: "pdf") }.map(\.name) == ["a.pdf"])
+        #expect(entries.filter { ShortcutConflicts.matches($0, query: "windows") }.count == 3)
+    }
 }

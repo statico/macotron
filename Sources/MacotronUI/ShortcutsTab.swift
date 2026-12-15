@@ -20,56 +20,71 @@ enum AppShortcutDraft {
     }
 }
 
-struct AppShortcutsTab: View {
+/// Every hotkey Macotron registers, from every store, in one searchable list.
+/// Each change writes back to the store that owns the binding.
+struct ShortcutsTab: View {
     let state: SettingsState
-    @State private var selection: AppShortcutSummary.ID?
+    @State private var selection: ShortcutConflicts.Claim.ID?
+    @State private var query = ""
     @State private var adding = false
 
+    private var rows: [ShortcutConflicts.Claim] {
+        state.shortcutEntries
+            .filter { ShortcutConflicts.matches($0, query: query) }
+            .sorted {
+                ($0.source == "Macotron" ? 0 : 1, $0.source.lowercased(), $0.name.lowercased())
+                    < ($1.source == "Macotron" ? 0 : 1, $1.source.lowercased(), $1.name.lowercased())
+            }
+    }
+
     var body: some View {
+        let icons = Dictionary(state.appShortcuts.map { ($0.id, $0.icon) }, uniquingKeysWith: { first, _ in first })
         VStack(spacing: 0) {
-            Table(state.appShortcuts, selection: $selection) {
-                TableColumn("Application") { app in
+            PluginSearchField(text: $query, placeholder: "Search shortcuts")
+                .padding(8)
+
+            Table(rows, selection: $selection) {
+                TableColumn("Action") { entry in
                     HStack(spacing: 8) {
-                        appIcon(app, size: 20)
-                        Text(app.name)
+                        rowIcon(entry, icons: icons)
+                        Text(entry.name)
                             .lineLimit(1)
                     }
                 }
-                TableColumn("Shortcut") { app in
+                TableColumn("Source") { entry in
+                    Text(entry.source)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                .width(ideal: 110, max: 160)
+                TableColumn("Shortcut") { entry in
                     ShortcutField(
-                        shortcut: app.shortcut,
-                        conflict: state.shortcutWarning(id: "app:\(app.id)", combo: app.shortcut)
+                        shortcut: entry.combo,
+                        conflict: state.shortcutWarning(id: entry.id, combo: entry.combo)
                     ) { combo in
-                        state.saveCommandShortcut?(app.id, combo)
-                        state.refreshAppShortcuts()
+                        save(entry, combo)
                     }
-                        .frame(minWidth: 180)
+                    .frame(minWidth: 180)
                 }
                 .width(ideal: 220, max: 280)
             }
             .tableStyle(.inset(alternatesRowBackgrounds: false))
             .overlay {
-                if state.appShortcuts.isEmpty {
-                    VStack(spacing: 4) {
-                        Text("No App Shortcuts")
-                            .font(.headline)
-                            .foregroundStyle(.secondary)
-                        Text("Click Add (+) to choose an application, then record a shortcut.")
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
-                    }
-                    .padding()
-                    .allowsHitTesting(false)
+                if rows.isEmpty {
+                    Text(query.isEmpty ? "No Shortcuts" : "No Results")
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                        .allowsHitTesting(false)
                 }
             }
-            .onDeleteCommand(perform: removeSelected)
+            .onDeleteCommand(perform: clearSelected)
 
             Divider()
 
             HStack(spacing: 10) {
                 plusMinus
                 Spacer(minLength: 8)
-                Text("The same shortcut hides the app when it is already frontmost.")
+                Text("Add (+) binds an app; the same shortcut hides it when it is frontmost. Press ⌘K in the launcher to bind any result.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
@@ -82,9 +97,39 @@ struct AppShortcutsTab: View {
             AddAppShortcutSheet(state: state) { app, combo in
                 state.saveCommandShortcut?(app.id, combo)
                 state.refreshAppShortcuts()
-                selection = app.id
+                selection = "app:\(app.id)"
                 adding = false
             }
+        }
+    }
+
+    /// Writes the store that owns the binding; each save path re-registers
+    /// the hotkey live.
+    private func save(_ entry: ShortcutConflicts.Claim, _ combo: String) {
+        switch entry.target {
+        case .launcherHotkey:
+            state.launcherHotkey = combo
+            state.saveHotkey()
+        case .command(let id):
+            state.saveCommandShortcut?(id, combo)
+            state.refreshAppShortcuts()
+        case .pluginHotkey(let id):
+            state.saveKeyboardShortcut?(id, combo)
+        case .option(let file, let key):
+            state.saveModuleOption?(file, key, combo)
+        }
+    }
+
+    @ViewBuilder
+    private func rowIcon(_ entry: ShortcutConflicts.Claim, icons: [String: NSImage?]) -> some View {
+        if case .command(let id) = entry.target, let icon = icons[id] ?? nil {
+            Image(nsImage: icon)
+                .resizable()
+                .frame(width: 20, height: 20)
+        } else {
+            Image(systemName: entry.source == "Macotron" ? "command" : "puzzlepiece.extension")
+                .frame(width: 20, height: 20)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -94,19 +139,19 @@ struct AppShortcutsTab: View {
                 Image(systemName: "plus")
                     .frame(width: 28, height: 22)
             }
-            .help("Add")
-            .accessibilityLabel("Add")
+            .help("Add App Shortcut")
+            .accessibilityLabel("Add App Shortcut")
 
             Divider()
                 .frame(height: 14)
 
-            Button(action: removeSelected) {
+            Button(action: clearSelected) {
                 Image(systemName: "minus")
                     .frame(width: 28, height: 22)
             }
             .disabled(selection == nil)
-            .help("Remove")
-            .accessibilityLabel("Remove")
+            .help("Clear Shortcut")
+            .accessibilityLabel("Clear Shortcut")
         }
         .buttonStyle(.borderless)
         .background {
@@ -119,11 +164,10 @@ struct AppShortcutsTab: View {
         }
     }
 
-    private func removeSelected() {
-        guard let selection else { return }
-        state.saveCommandShortcut?(selection, "")
-        state.refreshAppShortcuts()
-        self.selection = nil
+    private func clearSelected() {
+        guard let entry = state.shortcutEntries.first(where: { $0.id == selection }) else { return }
+        save(entry, "")
+        selection = nil
     }
 }
 

@@ -5,11 +5,30 @@ import SwiftUI
 public enum ShortcutConflicts {
     public static let launcherID = "launcher"
 
-    public struct Claim: Equatable {
+    /// Where a binding is stored, so changing it writes the real source.
+    public enum Target: Equatable, Sendable {
+        /// `settings.launcher.hotkey`.
+        case launcherHotkey
+        /// `settings.commandShortcuts`: host commands, plugin commands, apps,
+        /// and launcher rows bound with ⌘K.
+        case command(String)
+        /// `settings.keyboardShortcuts`: overrides for `keyboard.on` defaults.
+        case pluginHotkey(String)
+        /// A `keybinding` option in `settings.pluginSettings`.
+        case option(file: String, key: String)
+    }
+
+    public struct Claim: Equatable, Identifiable {
         public let id: String
+        /// Normalized, or empty when the binding is cleared.
         public let combo: String
         public let label: String
         public let pluginFile: String?
+        /// What the shortcut does, without its source.
+        public var name: String = ""
+        /// Who registered it: Macotron, Applications, Launcher, or a plugin title.
+        public var source: String = ""
+        public var target: Target = .launcherHotkey
     }
 
     public static func normalize(_ combo: String) -> String? {
@@ -18,59 +37,75 @@ public enum ShortcutConflicts {
         return s
     }
 
+    /// Bound shortcuts only: what can actually collide.
     public static func claims(
         launcher: String,
         apps: [AppShortcutSummary],
         modules: [ModuleSummary],
         commandShortcuts: CommandShortcuts = CommandShortcuts()
     ) -> [Claim] {
+        entries(launcher: launcher, apps: apps, modules: modules, commandShortcuts: commandShortcuts)
+            .filter { !$0.combo.isEmpty }
+    }
+
+    /// Every hotkey Macotron registers, from every store. Plugin hotkeys and
+    /// keybinding options stay listed when cleared so they can be bound again;
+    /// a cleared command or launcher row has no entry left to show.
+    public static func entries(
+        launcher: String,
+        apps: [AppShortcutSummary],
+        modules: [ModuleSummary],
+        commandShortcuts: CommandShortcuts = CommandShortcuts()
+    ) -> [Claim] {
         var out: [Claim] = []
-        if let combo = normalize(launcher) {
-            out.append(Claim(id: launcherID, combo: combo, label: "Launcher", pluginFile: nil))
+        func add(_ id: String, _ combo: String, label: String, file: String? = nil,
+                 name: String, source: String, target: Target) {
+            out.append(Claim(id: id, combo: normalize(combo) ?? "", label: label, pluginFile: file,
+                             name: name, source: source, target: target))
         }
+        add(launcherID, launcher, label: "Launcher", name: "Open Launcher", source: "Macotron",
+            target: .launcherHotkey)
         for app in apps {
-            if let combo = normalize(app.shortcut) {
-                out.append(Claim(id: "app:\(app.id)", combo: combo, label: app.name, pluginFile: nil))
+            let isHost = HostCommands.definition(for: app.id) != nil
+            add(isHost ? app.id : "app:\(app.id)", app.shortcut, label: app.name,
+                name: app.name, source: app.source, target: .command(app.id))
+        }
+        let listed = Set(apps.map(\.id))
+        for host in HostCommands.all where !listed.contains(host.id) {
+            let combo = commandShortcuts.combo(for: host.id)
+            if normalize(combo) != nil {
+                add(host.id, combo, label: host.name, name: host.name, source: "Macotron",
+                    target: .command(host.id))
             }
         }
         for module in modules where module.isEnabled {
             for hotkey in module.hotkeys {
-                if let combo = normalize(hotkey.shortcut) {
-                    out.append(Claim(
-                        id: "hotkey:\(hotkey.id)",
-                        combo: combo,
-                        label: "\(module.title) · \(hotkey.name)",
-                        pluginFile: module.filename
-                    ))
-                }
+                add("hotkey:\(hotkey.id)", hotkey.shortcut, label: "\(module.title) · \(hotkey.name)",
+                    file: module.filename, name: hotkey.name, source: module.title,
+                    target: .pluginHotkey(hotkey.id))
             }
-            for command in module.commands {
-                if let combo = normalize(command.shortcut) {
-                    out.append(Claim(
-                        id: "command:\(command.id)",
-                        combo: combo,
-                        label: "\(module.title) · \(command.name)",
-                        pluginFile: module.filename
-                    ))
-                }
+            for command in module.commands where normalize(command.shortcut) != nil {
+                add("command:\(command.id)", command.shortcut, label: "\(module.title) · \(command.name)",
+                    file: module.filename, name: command.name, source: module.title,
+                    target: .command(command.id))
             }
             for option in module.options where option.type == "keybinding" {
-                if let combo = normalize((option.currentValue as? String) ?? "") {
-                    out.append(Claim(
-                        id: "option:\(module.filename)/\(option.key)",
-                        combo: combo,
-                        label: "\(module.title) · \(option.label)",
-                        pluginFile: module.filename
-                    ))
-                }
-            }
-        }
-        for host in HostCommands.all {
-            if let combo = normalize(commandShortcuts.combo(for: host.id)) {
-                out.append(Claim(id: host.id, combo: combo, label: host.name, pluginFile: nil))
+                add("option:\(module.filename)/\(option.key)", (option.currentValue as? String) ?? "",
+                    label: "\(module.title) · \(option.label)", file: module.filename,
+                    name: option.label, source: module.title,
+                    target: .option(file: module.filename, key: option.key))
             }
         }
         return out
+    }
+
+    /// The Shortcuts tab's filter: what it does, who owns it, or the keys,
+    /// typed as either "cmd+k" or "⌘K".
+    public static func matches(_ claim: Claim, query: String) -> Bool {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return true }
+        let keys = KeyCombo.glyphs(claim.combo).joined()
+        return [claim.name, claim.source, claim.combo, keys].contains { $0.localizedCaseInsensitiveContains(q) }
     }
 
     public static func warning(for id: String, combo: String, in claims: [Claim]) -> String? {
@@ -111,16 +146,14 @@ public enum ShortcutConflicts {
 }
 
 extension SettingsState {
+    /// Every row of the Shortcuts tab, bound or not.
+    var shortcutEntries: [ShortcutConflicts.Claim] {
+        ShortcutConflicts.entries(launcher: launcherHotkey, apps: appShortcuts, modules: moduleSummaries)
+    }
+
     var shortcutClaims: [ShortcutConflicts.Claim] {
         if let claimsCache { return claimsCache }
-        var table = CommandShortcuts()
-        table.assign(commandId: HostCommands.showHotkeysID, combo: showHotkeysHotkey)
-        let claims = StepTimer.measure("shortcut claims") { ShortcutConflicts.claims(
-            launcher: launcherHotkey,
-            apps: appShortcuts,
-            modules: moduleSummaries,
-            commandShortcuts: table
-        ) }
+        let claims = StepTimer.measure("shortcut claims") { shortcutEntries.filter { !$0.combo.isEmpty } }
         claimsCache = claims
         return claims
     }
