@@ -115,4 +115,18 @@ struct ShortcutConflictsTests {
         #expect(entries.filter { ShortcutConflicts.matches($0, query: "pdf") }.map(\.name) == ["a.pdf"])
         #expect(entries.filter { ShortcutConflicts.matches($0, query: "windows") }.count == 3)
     }
+
+    @Test("a hotkey bound from the plugin's own keybinding option is one row, not a conflict")
+    func optionDrivenHotkey() {
+        let plugin = ModuleSummary(
+            filename: "pointer.js",
+            title: "Pointer",
+            description: "",
+            options: [ModuleOption(key: "toggle", label: "Turn on or off", type: "keybinding", currentValue: "ctrl+opt+h")],
+            hotkeys: [PluginCommandSummary(id: "pointer.js/Pointer", name: "Pointer", shortcut: "ctrl+opt+h")]
+        )
+        let claims = ShortcutConflicts.claims(launcher: "opt+space", apps: [], modules: [plugin])
+        #expect(claims.map(\.target) == [.launcherHotkey, .option(file: "pointer.js", key: "toggle")])
+        #expect(!ShortcutConflicts.pluginHasConflict("pointer.js", in: claims))
+    }
 }

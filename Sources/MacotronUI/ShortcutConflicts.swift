@@ -79,7 +79,12 @@ public enum ShortcutConflicts {
             }
         }
         for module in modules where module.isEnabled {
+            // A plugin that registers a hotkey with one of its own keybinding
+            // options holds one shortcut, not two. The option row owns it.
+            let optionCombos = Set(module.options.filter { $0.type == "keybinding" }
+                .compactMap { normalize(($0.currentValue as? String) ?? "") })
             for hotkey in module.hotkeys {
+                if let combo = normalize(hotkey.shortcut), optionCombos.contains(combo) { continue }
                 add("hotkey:\(hotkey.id)", hotkey.shortcut, label: "\(module.title) · \(hotkey.name)",
                     file: module.filename, name: hotkey.name, source: module.title,
                     target: .pluginHotkey(hotkey.id))
