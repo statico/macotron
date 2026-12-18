@@ -9,6 +9,15 @@
         <language>en</language>
         <!-- newest first -->
         <item>
+            <title>1.0.16</title>
+            <sparkle:version>1.0.16</sparkle:version>
+            <sparkle:shortVersionString>1.0.16</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <pubDate>Fri, 18 Dec 2026 05:38:07 +0000</pubDate>
+            <description><![CDATA[<ul><li>Docs: window subrole and level</li><li>Docs: bring every page in line with the code</li><li>Block Apps: quit apps you never want open</li><li>Revert "Block Apps: quit apps you never want open"</li><li>Battery: say Charging, not Charged, just after plugging in</li><li>Pointer: a big demo pointer that shows clicks and draws</li><li>Shortcuts: list every hotkey Macotron registers, searchable</li><li>Pointer: move to a community plugin</li><li>Shortcuts: a hotkey bound from its own keybinding option is one shortcut</li><li>Plugin settings: keep declared option order, hide option-owned hotkeys</li><li>Site: list macotron.overlay in llms.txt and the sitemap</li><li>Review fixes for overlay and the Shortcuts tab</li></ul>]]></description>
+            <enclosure url="https://github.com/statico/macotron/releases/download/v1.0.16/Macotron-1.0.16.dmg" type="application/octet-stream" sparkle:edSignature="MIMUJ/NGlt8e4ni9V1Z1hz8hZumjHbDLu1N9lY6ybeEyD7+++0FTJt41zAymX6IJlOs1MUud39s4joISKJ1LAA==" length="10591340" />
+        </item>
+        <item>
             <title>1.0.15</title>
             <sparkle:version>1.0.15</sparkle:version>
             <sparkle:shortVersionString>1.0.15</sparkle:shortVersionString>
