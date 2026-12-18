@@ -76,6 +76,7 @@ Native macOS host for JavaScript plugins.
 - [macotron.notes](/docs/api-notes.html): List the notes in Apple Notes and open one.
 - [macotron.notify](/docs/api-notify.html): Post system notification banners and show short on-screen toasts.
 - [macotron.ocr](/docs/api-ocr.html): Read the text in an image file or a base64 PNG with Apple's on-device Vision OCR.
+- [macotron.overlay](/docs/api-overlay.html): Draw a transparent web layer over every screen, such as a big pointer or a drawing.
 - [macotron.panel](/docs/api-panel.html): Open floating web-view windows and exchange messages with the page inside them.
 - [macotron.player](/docs/api-player.html): Play internet radio and podcasts with Macotron's own audio player.
 - [macotron.plist](/docs/api-plist.html): Read property list files and parse plist text or bytes into plain JavaScript values.
