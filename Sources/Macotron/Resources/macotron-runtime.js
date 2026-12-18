@@ -12,6 +12,10 @@ macotron.config = function(options) {
 // --- Plugin metadata ---
 
 macotron.plugin = function(metadata) {
+    // Settings show in the order the plugin declares them, which the native
+    // side loses when it turns the options object into a dictionary.
+    if (metadata && metadata.options && typeof metadata.options === "object")
+        metadata = Object.assign({}, metadata, { optionOrder: Object.keys(metadata.options) });
     return $$__module(metadata);
 };
 macotron.module = macotron.plugin;

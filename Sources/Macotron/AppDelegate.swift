@@ -613,10 +613,14 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
                 if let optionsDefs = meta["options"] as? [String: [String: Any]] {
                     // Required options lead, since the plugin does nothing until
-                    // they are set; the rest sort by key.
+                    // they are set; the rest keep the plugin's declared order.
                     let isRequired = { (def: [String: Any]) in def["required"] as? Bool ?? false }
+                    let order = (meta["optionOrder"] as? [String]) ?? []
+                    let rank = { (key: String) in order.firstIndex(of: key) ?? order.count }
                     for (key, def) in optionsDefs.sorted(by: {
-                        isRequired($0.value) != isRequired($1.value) ? isRequired($0.value) : $0.key < $1.key
+                        if isRequired($0.value) != isRequired($1.value) { return isRequired($0.value) }
+                        if rank($0.key) != rank($1.key) { return rank($0.key) < rank($1.key) }
+                        return $0.key < $1.key
                     }) {
                         let type = def["type"] as? String ?? "string"
                         let label = def["label"] as? String ?? key
@@ -676,7 +680,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                         )
                     }
 
-                let hotkeys = engine.hotkeyRegistry.values
+                let hotkeys = ShortcutConflicts.hotkeys(engine.hotkeyRegistry.values
                     .filter { $0.pluginFile == file.filename }
                     .sorted { $0.key < $1.key }
                     .map {
@@ -685,7 +689,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                             name: $0.key,
                             shortcut: keyboardShortcuts.resolved($0.id, default: $0.defaultCombo)
                         )
-                    }
+                    }, notOwnedBy: options)
 
                 let errorMsg = errorMap[file.filename]
                 summaries.append(ModuleSummary(
