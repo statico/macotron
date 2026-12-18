@@ -680,8 +680,13 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                         )
                     }
 
-                let hotkeys = ShortcutConflicts.hotkeys(engine.hotkeyRegistry.values
+                // A hotkey the plugin registered with one of its own keybinding
+                // options, and that the user never overrode, is that option:
+                // list it once, as the option.
+                let hotkeys = engine.hotkeyRegistry.values
                     .filter { $0.pluginFile == file.filename }
+                    .filter { keyboardShortcuts.combo(for: $0.id).isEmpty
+                        ? !ShortcutConflicts.isOptionCombo($0.defaultCombo, in: options) : true }
                     .sorted { $0.key < $1.key }
                     .map {
                         PluginCommandSummary(
@@ -689,7 +694,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                             name: $0.key,
                             shortcut: keyboardShortcuts.resolved($0.id, default: $0.defaultCombo)
                         )
-                    }, notOwnedBy: options)
+                    }
 
                 let errorMsg = errorMap[file.filename]
                 summaries.append(ModuleSummary(
@@ -1330,7 +1335,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             // A live row, like a quick-search file, is gone once the launcher
             // closes, so name it from its id.
             guard let row = LauncherModule.split(id) else {
-                return AppShortcutSummary(id: id, name: id, shortcut: combo, source: "Launcher")
+                // A command of a plugin that is off or failed to load.
+                let file = id.split(separator: "/").first.map(String.init) ?? id
+                return AppShortcutSummary(id: id, name: id, shortcut: combo, source: file)
             }
             let isFile = row.rowId.hasPrefix("/")
             return AppShortcutSummary(

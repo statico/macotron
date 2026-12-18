@@ -149,7 +149,7 @@ struct ShortcutsTab: View {
                 Image(systemName: "minus")
                     .frame(width: 28, height: 22)
             }
-            .disabled(selection == nil)
+            .disabled(selection == nil || selection == ShortcutConflicts.launcherID)
             .help("Clear Shortcut")
             .accessibilityLabel("Clear Shortcut")
         }
@@ -165,7 +165,9 @@ struct ShortcutsTab: View {
     }
 
     private func clearSelected() {
-        guard let entry = state.shortcutEntries.first(where: { $0.id == selection }) else { return }
+        // The launcher keeps its hotkey: clearing it would leave no key to open it.
+        guard let entry = state.shortcutEntries.first(where: { $0.id == selection }),
+              entry.target != .launcherHotkey else { return }
         save(entry, "")
         selection = nil
     }

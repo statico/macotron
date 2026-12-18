@@ -31,6 +31,7 @@ macotron.keyboard.on("Dot", "ctrl+opt+d", () =&gt; {
 
 <h3>setInteractive(id, on): boolean</h3>
 <p>While on, the layer takes clicks and drags, and the apps underneath do not get them. Use it while the user draws. Returns <code>false</code> when the layer is not open.</p>
+<div class="note"><p>The layer covers every screen, the menu bar included, so nothing else can be clicked while it is interactive. Turn it on only while a key is held, as <code>pointer.js</code> does, and turn it off in the same place. A reload closes every layer.</p></div>
 
 <h3>setCursorHidden(id, on): boolean</h3>
 <p>Hides or shows the system pointer. Returns <code>false</code> when the layer is not open.</p>

@@ -99,12 +99,11 @@ public enum ShortcutConflicts {
         return out
     }
 
-    /// A plugin that registers a hotkey with one of its own keybinding options
-    /// holds one shortcut, not two: the option owns it, so drop the hotkey.
-    public static func hotkeys(_ hotkeys: [PluginCommandSummary], notOwnedBy options: [ModuleOption]) -> [PluginCommandSummary] {
-        let owned = Set(options.filter { $0.type == "keybinding" }
-            .compactMap { normalize(($0.currentValue as? String) ?? "") })
-        return hotkeys.filter { normalize($0.shortcut).map { !owned.contains($0) } ?? true }
+    /// Whether `combo` is the value of one of the plugin's keybinding options,
+    /// so a hotkey registered with it by default is that option, not a second shortcut.
+    public static func isOptionCombo(_ combo: String, in options: [ModuleOption]) -> Bool {
+        guard let combo = normalize(combo) else { return false }
+        return options.contains { $0.type == "keybinding" && normalize(($0.currentValue as? String) ?? "") == combo }
     }
 
     /// The Shortcuts tab's filter: what it does, who owns it, or the keys,

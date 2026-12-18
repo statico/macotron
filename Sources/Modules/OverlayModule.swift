@@ -55,7 +55,7 @@ final class OverlayHost {
         """
         <!doctype html><meta charset="utf-8"><meta name="color-scheme" content="light dark">
         <style>html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden;
-        font:13px -apple-system,system-ui;-webkit-user-select:none;cursor:none}</style>
+        font:13px -apple-system,system-ui;-webkit-user-select:none}</style>
         \(html)
         """
     }
@@ -157,7 +157,7 @@ final class OverlayPointer {
 
     private func start() {
         let mask: NSEvent.EventTypeMask = [
-            .mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged,
+            .mouseMoved, .leftMouseDragged, .rightMouseDragged,
             .leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp,
         ]
         if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] event in
