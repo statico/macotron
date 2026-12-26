@@ -211,10 +211,7 @@ final class PluginStatusItem: NSObject {
             dropdown = bar
             PluginMenu.sync(bar, to: spec.menu, retaining: &menuKeep)
         }
-        // Never leave the menu on the item: on macOS 27 a right-click on an
-        // item that owns its menu sends AppKit into a button-tracking loop that
-        // never ends, and every other status item stops taking clicks.
-        // clicked() lends it for the length of each click instead.
+        // clicked() lends the menu for each click; see NSStatusItem.openMenu(_:).
         item.menu = nil
         let button = item.button
         button?.target = self
@@ -324,13 +321,8 @@ final class PluginStatusItem: NSObject {
         let menuClick = event?.type == .rightMouseDown
             || event?.modifierFlags.contains(.control) == true
         logger.info("status click \(self.id, privacy: .public): event=\(event?.type.rawValue ?? 0) menuClick=\(menuClick) onClick=\(self.onClick != nil) dropdown=\(self.dropdown != nil)")
-        if (menuClick || onClick == nil), let dropdown, let button = item.button {
-            // Lend the menu to the status item for the length of the click so
-            // AppKit places it, then take it back so the next left-click still
-            // reaches onClick. performClick blocks until the menu closes.
-            item.menu = dropdown
-            button.performClick(nil)
-            item.menu = nil
+        if (menuClick || onClick == nil), let dropdown {
+            item.openMenu(dropdown)
             return
         }
         onClick?()
@@ -402,6 +394,20 @@ final class PluginStatusItem: NSObject {
         case "black": return .labelColor
         default: return nil
         }
+    }
+}
+
+@MainActor
+extension NSStatusItem {
+    /// Lends the menu to the item for the length of one click, so AppKit places
+    /// it. Never leave a menu on a status item: on macOS 27 a right-click on an
+    /// item that owns its menu sends AppKit into a button-tracking loop that
+    /// never ends, and the whole app freezes. Taking it back also lets the next
+    /// click reach the button's action. performClick blocks until the menu closes.
+    func openMenu(_ menu: NSMenu) {
+        self.menu = menu
+        button?.performClick(nil)
+        self.menu = nil
     }
 }
 

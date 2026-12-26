@@ -15,6 +15,14 @@ struct PluginStatusItemTests {
         #expect(power.autosaveName == "macotron-power")
     }
 
+    @Test("the Macotron icon never owns its menu, so a right-click cannot freeze the app")
+    func macotronIconLendsItsMenu() {
+        let manager = MenuBarManager()
+        #expect(!manager.ownsMenu)
+        manager.setPluginUpdateCount(1) // repaints the icon and rebuilds the menu
+        #expect(!manager.ownsMenu)
+    }
+
     @Test("an item left of the notch's safe area counts as hidden")
     func occludedByTheNotch() {
         let safeRight = NSRect(x: 1000, y: 0, width: 500, height: 30)

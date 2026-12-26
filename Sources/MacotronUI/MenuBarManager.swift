@@ -43,6 +43,8 @@ public enum MenuBarBadge: Equatable {
 public final class MenuBarManager: NSObject {
     private var statusItem: NSStatusItem!
     private var menu: NSMenu!
+    /// For tests: must stay false outside a click. See `NSStatusItem.openMenu(_:)`.
+    var ownsMenu: Bool { statusItem.menu != nil }
 
     public struct MenuItemConfig {
         public let title: String
@@ -130,7 +132,10 @@ public final class MenuBarManager: NSObject {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         menu = NSMenu()
         menu.delegate = self
-        statusItem.menu = menu
+        // Not statusItem.menu = menu: see NSStatusItem.openMenu(_:).
+        statusItem.button?.target = self
+        statusItem.button?.action = #selector(iconClicked)
+        statusItem.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
         refreshStatusImage()
         rebuildMenu()
         appearanceObservation = statusItem.button?.observe(\.effectiveAppearance) { [weak self] _, _ in
@@ -662,6 +667,10 @@ public final class MenuBarManager: NSObject {
             ]
         )
         addSeparator()
+    }
+
+    @objc private func iconClicked() {
+        statusItem.openMenu(menu)
     }
 
     @objc private func menuItemClicked(_ sender: NSMenuItem) {
