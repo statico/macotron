@@ -23,6 +23,21 @@ struct PluginStatusItemTests {
         #expect(!manager.ownsMenu)
     }
 
+    @Test("a right-click that opened a menu gets the mouse-up the menu swallowed")
+    func menuHandsBackTheRightMouseUp() throws {
+        func press(_ type: NSEvent.EventType) -> NSEvent? {
+            NSEvent.mouseEvent(
+                with: type, location: NSPoint(x: 12, y: 8), modifierFlags: [], timestamp: 0,
+                windowNumber: 7, context: nil, eventNumber: 0, clickCount: 1, pressure: 0
+            )
+        }
+        let release = try #require(NSStatusItem.swallowedMouseUp(for: press(.rightMouseDown)))
+        #expect(release.type == .rightMouseUp)
+        #expect(release.windowNumber == 7)
+        #expect(NSStatusItem.swallowedMouseUp(for: press(.leftMouseDown)) == nil)
+        #expect(NSStatusItem.swallowedMouseUp(for: nil) == nil)
+    }
+
     @Test("an item left of the notch's safe area counts as hidden")
     func occludedByTheNotch() {
         let safeRight = NSRect(x: 1000, y: 0, width: 500, height: 30)

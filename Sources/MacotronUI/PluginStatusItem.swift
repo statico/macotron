@@ -405,9 +405,25 @@ extension NSStatusItem {
     /// never ends, and the whole app freezes. Taking it back also lets the next
     /// click reach the button's action. performClick blocks until the menu closes.
     func openMenu(_ menu: NSMenu) {
+        let press = NSApp.currentEvent
         self.menu = menu
         button?.performClick(nil)
         self.menu = nil
+        if let release = Self.swallowedMouseUp(for: press) {
+            NSApp.postEvent(release, atStart: true)
+        }
+    }
+
+    /// The menu swallows the mouse-up of the right-click that opened it, and the
+    /// button keeps tracking until it sees one: plugins still run, but no global
+    /// hotkey is delivered until the next click. Left clicks end on their own.
+    static func swallowedMouseUp(for press: NSEvent?) -> NSEvent? {
+        guard let press, press.type == .rightMouseDown else { return nil }
+        return NSEvent.mouseEvent(
+            with: .rightMouseUp, location: press.locationInWindow, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: press.windowNumber,
+            context: nil, eventNumber: 0, clickCount: 1, pressure: 0
+        )
     }
 }
 
