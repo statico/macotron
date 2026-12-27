@@ -9,6 +9,15 @@
         <language>en</language>
         <!-- newest first -->
         <item>
+            <title>1.0.17</title>
+            <sparkle:version>1.0.17</sparkle:version>
+            <sparkle:shortVersionString>1.0.17</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <pubDate>Sun, 27 Dec 2026 05:37:47 +0000</pubDate>
+            <description><![CDATA[<ul><li>Stop a right-click on the Macotron icon from freezing the app</li><li>Stop a menu bar right-click from killing every shortcut</li></ul>]]></description>
+            <enclosure url="https://github.com/statico/macotron/releases/download/v1.0.17/Macotron-1.0.17.dmg" type="application/octet-stream" sparkle:edSignature="SL19AGBwiYDxdDVWmoZU3AiaT3r4qIikQoG3djCjOoHzvV+qiCVGB3I/CebBDbhvP2e1pqxl+93TikBK5Ci3CQ==" length="10592376" />
+        </item>
+        <item>
             <title>1.0.16</title>
             <sparkle:version>1.0.16</sparkle:version>
             <sparkle:shortVersionString>1.0.16</sparkle:shortVersionString>
