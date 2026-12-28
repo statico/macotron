@@ -9,6 +9,15 @@
         <language>en</language>
         <!-- newest first -->
         <item>
+            <title>1.0.18</title>
+            <sparkle:version>1.0.18</sparkle:version>
+            <sparkle:shortVersionString>1.0.18</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <pubDate>Mon, 28 Dec 2026 06:13:09 +0000</pubDate>
+            <description><![CDATA[<ul><li>Fix the repeating timer test failing half the time</li><li>Spaces: opt-in instant switching</li><li>Instant Spaces: switch desktops with no animation, based on InstantSpaceSwitcher by jurplel</li></ul>]]></description>
+            <enclosure url="https://github.com/statico/macotron/releases/download/v1.0.18/Macotron-1.0.18.dmg" type="application/octet-stream" sparkle:edSignature="INUwn+DCb+hCiR4RgTIQMfVReqPVqSIivOX0fgJ99gdQ5zRijEnsCPTjsXx67WHuzzQfpSvqmjF4J4XJva68AQ==" length="10612598" />
+        </item>
+        <item>
             <title>1.0.17</title>
             <sparkle:version>1.0.17</sparkle:version>
             <sparkle:shortVersionString>1.0.17</sparkle:shortVersionString>
