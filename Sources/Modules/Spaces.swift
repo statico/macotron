@@ -72,6 +72,11 @@ enum Spaces {
             if let byDesktop = spaces.first(where: { $0.desktop == n }) { return byDesktop }
             return nil
         }
+        if let by = relative(spec) {
+            let row = rowUnderPointer(spaces)
+            guard let i = row.firstIndex(where: \.current), row.indices.contains(i + by) else { return nil }
+            return row[i + by]
+        }
         if let dict = spec as? [String: Any] {
             if let id = Coerce.int(dict["id"]), let match = spaces.first(where: { $0.id == UInt64(id) }) {
                 return match
@@ -84,6 +89,29 @@ enum Spaces {
             }
         }
         return nil
+    }
+
+    /// The offset in `{ by: 1 }`, bounded so adding it to a position cannot overflow.
+    static func relative(_ spec: Any) -> Int? {
+        guard let by = Coerce.int((spec as? [String: Any])?["by"]) else { return nil }
+        return min(max(by, -10_000), 10_000)
+    }
+
+    /// The spaces of the display under the pointer. With one entry for every display
+    /// ("Displays have separate Spaces" off), its identifier matches no display UUID.
+    static func rowUnderPointer(_ spaces: [SpaceInfo]) -> [SpaceInfo] {
+        guard Set(spaces.map(\.display)).count > 1 else { return spaces }
+        guard let display = displayUnderPointer() else { return [] }
+        return spaces.filter { $0.display == display }
+    }
+
+    private static func displayUnderPointer() -> String? {
+        guard let point = CGEvent(source: nil)?.location else { return nil }
+        var id = CGDirectDisplayID()
+        var count: UInt32 = 0
+        guard CGGetDisplaysWithPoint(point, 1, &id, &count) == .success, count > 0,
+              let uuid = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue() else { return nil }
+        return CFUUIDCreateString(nil, uuid) as String?
     }
 
     static func go(_ spec: Any) -> Bool {

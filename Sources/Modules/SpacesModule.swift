@@ -46,9 +46,15 @@ public final class SpacesModule: NativeModule {
             return JSBridge.newObject(ctx, space.js)
         }
 
-        JSBridge.fn(ctx, spaces, "go", 1) { ctx, _, argc, argv in
+        JSBridge.fn(ctx, spaces, "go", 2) { ctx, _, argc, argv in
             guard let ctx, let argv, argc >= 1 else { return JSBridge.newBool(ctx!, false) }
-            return JSBridge.newBool(ctx, Spaces.go(JSBridge.jsToSwift(ctx, argv[0])))
+            let spec = JSBridge.jsToSwift(ctx, argv[0])
+            let opts = argc >= 2 ? JSBridge.jsToSwift(ctx, argv[1]) as? [String: Any] : nil
+            if opts?["instant"] as? Bool == true {
+                if Engine.isDryRun(ctx) { return JSBridge.newBool(ctx, true) }
+                return JSBridge.newBool(ctx, SpaceSwipe.go(spec))
+            }
+            return JSBridge.newBool(ctx, Spaces.go(spec))
         }
 
         JSBridge.fn(ctx, spaces, "moveWindow", 2) { ctx, _, argc, argv in

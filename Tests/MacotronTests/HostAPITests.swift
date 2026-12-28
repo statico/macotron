@@ -50,6 +50,45 @@ struct SpacesTests {
     }
 }
 
+@Suite("SpaceSwipe")
+@MainActor
+struct SpaceSwipeTests {
+    private let row = (0..<3).map {
+        SpaceInfo(id: UInt64(10 + $0), index: $0 + 1, desktop: $0 + 1, display: "A", current: $0 == 0, type: "user")
+    }
+
+    @Test("a relative move never leaves the row")
+    func bounds() {
+        #expect(SpaceSwipe.target(["by": 1], in: row, from: 0) == 1)
+        #expect(SpaceSwipe.target(["by": 1], in: row, from: 2) == nil)
+        #expect(SpaceSwipe.target(["by": -1], in: row, from: 0) == nil)
+        #expect(SpaceSwipe.target(["by": Int.max], in: row, from: 2) == nil)
+        #expect(SpaceSwipe.target(["by": 1], in: [], from: 0) == nil)
+        #expect(Spaces.relative(3) == nil)
+    }
+
+    @Test("fixed point keeps the sign of a tiny value")
+    func fixedPoint() {
+        #expect(SpaceSwipe.fixed(0.000016) == 1)
+        #expect(SpaceSwipe.fixed(-0.000001) == -1)
+        #expect(SpaceSwipe.fixed(0) == 0)
+        #expect(SpaceSwipe.fixed(-9999) == -655_294_464)
+    }
+
+    @Test("macOS 27 events carry a HID record and survive the round trip")
+    func modern() throws {
+        for phase in SpaceSwipe.Phase.allCases {
+            let event = try #require(SpaceSwipe.modernEvent(phase, right: true, natural: true))
+            #expect(event.getIntegerValueField(CGEventField(rawValue: 55)!) == 30)
+            #expect(event.getIntegerValueField(CGEventField(rawValue: 132)!) == phase.rawValue)
+            #expect(event.getDoubleValueField(CGEventField(rawValue: 124)!) < 0)
+            #expect(SpaceSwipe.hidRecord(for: event).count == (phase == .ended ? 96 : 68))
+        }
+        let ended = try #require(SpaceSwipe.modernEvent(.ended, right: true, natural: false))
+        #expect(ended.getDoubleValueField(CGEventField(rawValue: 129)!) == 9999)
+    }
+}
+
 @Suite("AppMenu")
 struct AppMenuTests {
     @Test("shortcut suffix is ignored")

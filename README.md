@@ -222,6 +222,7 @@ The website and app are also covered by the [Privacy Policy](https://macotron.st
 | [QuickJS-ng](https://github.com/quickjs-ng/quickjs), the JavaScript engine | `Vendor/quickjs-ng/` | MIT |
 | [Sparkle](https://sparkle-project.org), the self-update framework | Swift package, embedded in the app bundle | MIT |
 | The file indexer's Rust crates | `Indexer/Cargo.toml` | MIT / Apache-2.0 |
+| [InstantSpaceSwitcher](https://github.com/jurplel/InstantSpaceSwitcher), the swipe behind instant space switching | Ported to Swift in `Sources/Modules/SpaceSwipe.swift` | MIT |
 
 QuickJS-ng is the only vendored dependency. It ships here as an amalgamated `quickjs-amalgam.c` plus headers, with the upstream copyright notices intact in the source: Fabrice Bellard, Charlie Gordon, Ben Noordhuis, Saúl Ibarra Corretgé, and Marcin Kolny. The vendored version is whatever `QJS_VERSION_*` in `Vendor/quickjs-ng/include/quickjs.h` says. `quickjs-swift-helpers.c` is Macotron's own shim, not upstream code.
 

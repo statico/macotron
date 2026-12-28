@@ -40,10 +40,13 @@
   <li>A number. It matches a space <code>id</code> first, then a <code>desktop</code> number.</li>
   <li><code>{ id }</code> for one space.</li>
   <li><code>{ index, display }</code> for a position on a display. Give one or both; the first space that matches wins.</li>
+  <li><code>{ by }</code> for a space relative to the current one on the display under the pointer. <code>{ by: 1 }</code> is the next space and <code>{ by: -1 }</code> is the previous one. It does not wrap around.</li>
 </ul>
 
-<h3>go(spec): boolean</h3>
+<h3>go(spec, opts?): boolean</h3>
 <p>Switches to the space. Returns <code>false</code> when no space matches. A <code>true</code> result means the request was sent, not that the switch happened.</p>
+<p>Set <code>opts.instant</code> to <code>true</code> to switch with no animation. Macotron then sends the Dock a very fast trackpad swipe instead of its usual request. This mode is experimental and needs Accessibility. It returns <code>false</code> when the space is on a display that the pointer is not on.</p>
+<pre><code class="language-javascript">macotron.spaces.go({ by: 1 }, { instant: true });</code></pre>
 
 <h3>moveWindow(windowID: number, spec): boolean</h3>
 <p>Moves a window to the space. <code>windowID</code> is the <code>id</code> from <a href="/docs/api-window.html">macotron.window</a>. Returns <code>false</code> when the window or the space is not found.</p>

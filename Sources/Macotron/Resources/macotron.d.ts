@@ -659,8 +659,19 @@ declare const macotron: {
             type: string;
         }>;
         current(): { id: number; index: number; desktop: number; display: string; current: boolean; type: string } | null;
-        go(spec: number | { id?: number; index?: number; display?: string }): boolean;
-        moveWindow(windowID: number, spec: number | { id?: number; index?: number; display?: string }): boolean;
+        /**
+         * `{ by: 1 }` is the next space on the display under the pointer, `{ by: -1 }` the previous.
+         * Experimental: `instant` skips the switch animation with a synthetic trackpad swipe. It needs
+         * Accessibility, and returns false for a space on a display the pointer is not on.
+         */
+        go(
+            spec: number | { id?: number; index?: number; display?: string; by?: number },
+            opts?: { instant?: boolean }
+        ): boolean;
+        moveWindow(
+            windowID: number,
+            spec: number | { id?: number; index?: number; display?: string; by?: number }
+        ): boolean;
     };
 
     usb: {
