@@ -207,11 +207,14 @@
 <p>The <b>Gesture Examples</b> plugin tiles the focused window when you swipe with three fingers: left for the left half, right for the right half.</p>
 
 <h2 id="spaces">Spaces</h2>
-<p>The <b>Spaces Controls</b> plugin adds <b>Next Space</b>, which switches to the next Mission Control desktop. It shows a toast with the desktop number each time the space changes.</p>
+<p>The <b>Spaces Controls</b> plugin adds <b>Next Space</b>, which switches to the next Mission Control desktop.</p>
+<p>The <b>Instant Spaces</b> plugin switches desktops with no animation. Press <kbd>⌃⌥⇧←</kbd> or <kbd>⌃⌥⇧→</kbd> to move one desktop, or <kbd>⌃⌥⇧1</kbd> to <kbd>⌃⌥⇧9</kbd> to jump to one. You can change these in Settings → Shortcuts.</p>
+<p>To use your macOS shortcuts instead, turn on <b>Replace the macOS desktop shortcuts</b> in the plugin's settings. The keys stay the same, such as <kbd>⌃←</kbd> and <kbd>⌃→</kbd>, but the switch is instant. Only shortcuts that are on in System Settings → Keyboard → Keyboard Shortcuts → Mission Control are replaced, and any that use the Globe key with a letter or number stay with macOS. When you turn the setting off, remove the plugin, or quit Macotron, macOS handles them again.</p>
+<p>Instant switching is based on <a href="https://github.com/jurplel/InstantSpaceSwitcher">InstantSpaceSwitcher</a> by jurplel.</p>
 
 <h2 id="write-your-own">Write your own</h2>
 <p>All of these plugins use <a href="/docs/api-window.html">macotron.window</a>. A tile is a fraction of the screen:</p>
-<pre><code class="language-javascript"><span class="tok-fn">macotron</span>.keyboard.on(<span class="tok-str">"Left Two Thirds"</span>, <span class="tok-str">"ctrl+opt+shift+left"</span>, () =&gt; {
+<pre><code class="language-javascript"><span class="tok-fn">macotron</span>.keyboard.on(<span class="tok-str">"Left Two Thirds"</span>, <span class="tok-str">"ctrl+opt+shift+t"</span>, () =&gt; {
   <span class="tok-kw">const</span> win = <span class="tok-fn">macotron</span>.window.focused();
   <span class="tok-kw">if</span> (win) <span class="tok-fn">macotron</span>.window.moveToFraction(win.id, { x: <span class="tok-num">0</span>, y: <span class="tok-num">0</span>, w: <span class="tok-num">2</span> / <span class="tok-num">3</span>, h: <span class="tok-num">1</span>, gap: <span class="tok-num">8</span> });
 });</code></pre>

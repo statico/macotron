@@ -8,7 +8,7 @@
   const desktops = macotron.spaces.list().filter((s) =&gt; s.type === "user");
   const i = desktops.findIndex((s) =&gt; s.current);
   const next = desktops[(i + 1) % desktops.length];
-  macotron.spaces.go(next.desktop);
+  macotron.spaces.go({ id: next.id });
 });</code></pre>
 
 <div class="note"><p>macOS has no public API for Spaces. This module uses private system functions, which a macOS update can change or remove. When they are missing, <code>list()</code> returns <code>[]</code> and the other calls return <code>null</code> or <code>false</code>.</p></div>
@@ -52,6 +52,9 @@
 <p>Moves a window to the space. <code>windowID</code> is the <code>id</code> from <a href="/docs/api-window.html">macotron.window</a>. Returns <code>false</code> when the window or the space is not found.</p>
 <div class="note"><p>Recent macOS versions may refuse to move another app's window while System Integrity Protection is on. The call returns <code>true</code> even then, so check the window afterward if it matters.</p></div>
 
+<h3>replaceSystemShortcuts(): number</h3>
+<p>Makes the Mission Control shortcuts for moving a space left or right and for switching to a numbered desktop switch instantly, on the same keys. It replaces only the ones that are on in System Settings, and returns how many. The effect lasts until plugins reload or Macotron quits, so call it when your plugin loads.</p>
+
 <h2>Events</h2>
 
 <h3>space:changed</h3>
@@ -64,5 +67,5 @@
 <ul>
   <li><a href="/docs/api-window.html">macotron.window</a> for window ids.</li>
   <li><a href="/docs/api-display.html">macotron.display</a> for the displays themselves.</li>
-  <li>The <code>spaces.js</code> example plugin.</li>
+  <li>The <code>instant-spaces.js</code> and <code>spaces.js</code> built-in plugins.</li>
 </ul>

@@ -672,6 +672,12 @@ declare const macotron: {
             windowID: number,
             spec: number | { id?: number; index?: number; display?: string; by?: number }
         ): boolean;
+        /**
+         * Make the Mission Control shortcuts that are on in System Settings (move left or right a space,
+         * switch to desktop N) switch instantly, on the same keys. Lasts until plugins reload or Macotron
+         * quits. Returns how many it replaced.
+         */
+        replaceSystemShortcuts(): number;
     };
 
     usb: {

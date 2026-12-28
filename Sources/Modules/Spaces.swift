@@ -68,7 +68,7 @@ enum Spaces {
     static func resolve(_ spec: Any) -> SpaceInfo? {
         let spaces = list()
         if let n = Coerce.int(spec) {
-            if let byID = spaces.first(where: { $0.id == UInt64(n) }) { return byID }
+            if let byID = spaces.first(where: { $0.id == UInt64(exactly: n) }) { return byID }
             if let byDesktop = spaces.first(where: { $0.desktop == n }) { return byDesktop }
             return nil
         }
@@ -78,7 +78,7 @@ enum Spaces {
             return row[i + by]
         }
         if let dict = spec as? [String: Any] {
-            if let id = Coerce.int(dict["id"]), let match = spaces.first(where: { $0.id == UInt64(id) }) {
+            if let id = Coerce.int(dict["id"]), let match = spaces.first(where: { $0.id == UInt64(exactly: id) }) {
                 return match
             }
             let index = Coerce.int(dict["index"])
@@ -125,8 +125,8 @@ enum Spaces {
 
     private static func spaceID(_ row: [String: Any]?) -> UInt64? {
         guard let row else { return nil }
-        if let n = Coerce.int(row["id64"]) { return UInt64(n) }
-        if let n = Coerce.int(row["ManagedSpaceID"]) { return UInt64(n) }
+        if let n = Coerce.int(row["id64"]) { return UInt64(exactly: n) }
+        if let n = Coerce.int(row["ManagedSpaceID"]) { return UInt64(exactly: n) }
         return nil
     }
 }

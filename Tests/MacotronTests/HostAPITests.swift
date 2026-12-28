@@ -67,6 +67,37 @@ struct SpaceSwipeTests {
         #expect(Spaces.relative(3) == nil)
     }
 
+    @Test("a negative number names no space")
+    func negative() {
+        #expect(Spaces.resolve(-1) == nil)
+        #expect(Spaces.resolve(["id": -1]) == nil)
+        #expect(Spaces.parse([["Spaces": [["id64": -1]]]]).isEmpty)
+    }
+
+    @Test("system shortcuts map to moves, and desktop numbers skip full-screen apps")
+    func shortcuts() {
+        #expect(SpaceShortcuts.ids.allSatisfy { SpaceShortcuts.move(for: $0) != nil })
+        #expect(SpaceShortcuts.move(for: 79) == .by(-1))
+        #expect(SpaceShortcuts.move(for: 81) == .by(1))
+        #expect(SpaceShortcuts.move(for: 118) == .desktop(1))
+        #expect(SpaceShortcuts.move(for: 64) == nil)
+        var spaces = row
+        spaces[1].type = "fullscreen"
+        #expect(SpaceShortcuts.desktop(2, in: spaces)?.id == 12)
+        #expect(SpaceShortcuts.desktop(3, in: spaces) == nil)
+        #expect(SpaceShortcuts.desktop(0, in: spaces) == nil)
+
+        let globe = CGEventFlags.maskSecondaryFn
+        #expect(!SpaceShortcuts.canRegister(keyCode: 18, flags: globe))
+        #expect(SpaceShortcuts.canRegister(keyCode: 18, flags: .maskControl))
+        #expect(SpaceShortcuts.canRegister(keyCode: 123, flags: [globe, .maskControl]))
+
+        let saved: [String: Any] = ["118": ["enabled": false], "119": ["enabled": 1]]
+        #expect(SpaceShortcuts.isOff(118, in: saved))
+        #expect(!SpaceShortcuts.isOff(119, in: saved))
+        #expect(!SpaceShortcuts.isOff(120, in: saved))
+    }
+
     @Test("fixed point keeps the sign of a tiny value")
     func fixedPoint() {
         #expect(SpaceSwipe.fixed(0.000016) == 1)

@@ -1,4 +1,4 @@
-// SpacesModule.swift — macotron.spaces: list, go, moveWindow, space:changed
+// SpacesModule.swift — macotron.spaces: list, go, moveWindow, replaceSystemShortcuts, space:changed
 import AppKit
 import CQuickJS
 import Foundation
@@ -11,7 +11,9 @@ public final class SpacesModule: NativeModule {
 
     private weak var engine: Engine?
     private var observer: NSObjectProtocol?
+    private var quitObserver: NSObjectProtocol?
     private var lastIDs: [UInt64] = []
+    private let shortcuts = SpaceShortcuts()
 
     public init() {}
 
@@ -26,6 +28,14 @@ public final class SpacesModule: NativeModule {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in self?.emitIfChanged() }
+        }
+        SpaceShortcuts.giveBack()
+        quitObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.shortcuts.release() }
         }
     }
 
@@ -67,6 +77,14 @@ public final class SpacesModule: NativeModule {
             return JSBridge.newBool(ctx, Spaces.moveWindow(cgWindowID: cgID, space: space))
         }
 
+        JSBridge.fn(ctx, spaces, "replaceSystemShortcuts", 0) { ctx, _, _, _ in
+            guard let ctx else { return QJS_Undefined() }
+            guard !Engine.isDryRun(ctx), let module: SpacesModule = Engine.module(ctx, "__spacesModule") else {
+                return JS_NewInt32(ctx, 0)
+            }
+            return JS_NewInt32(ctx, Int32(module.shortcuts.take()))
+        }
+
         JS_SetPropertyStr(ctx, macotron, "spaces", spaces)
         JS_FreeValue(ctx, macotron)
         JS_FreeValue(ctx, global)
@@ -77,6 +95,9 @@ public final class SpacesModule: NativeModule {
             NSWorkspace.shared.notificationCenter.removeObserver(observer)
         }
         observer = nil
+        if let quitObserver { NotificationCenter.default.removeObserver(quitObserver) }
+        quitObserver = nil
+        shortcuts.release()
         engine = nil
     }
 
