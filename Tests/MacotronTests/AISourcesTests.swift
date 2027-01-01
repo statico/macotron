@@ -134,7 +134,7 @@ struct AISourcesTests {
              pick({ groq: true, openaiKey: "o" }),
              pick({ custom: true, customKey: "c" })].join("\\n")
             """) == """
-            local|On-device|||
+            local|Apple Intelligence · On-device|||
             groq|Groq · openai/gpt-oss-120b|g|openai/gpt-oss-120b|https://api.groq.com/openai/v1
             anthropic|Anthropic · m|a|m|
             groq|Groq · openai/gpt-oss-120b|||

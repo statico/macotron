@@ -55,7 +55,8 @@ macotron.settings = {
 // server, `local` one the user runs, which needs no key and can be asked which
 // model it has.
 var $$__aiSources = [
-    { id: "local", name: "On-device (Apple Intelligence)", short: "On-device" },
+    // Apple's other model, on Private Cloud Compute, is only for App Store apps.
+    { id: "local", name: "Apple Intelligence (on-device)", short: "Apple Intelligence", model: "On-device" },
     { id: "claudeCode", name: "Claude Code (claude -p)", short: "Claude Code", tool: "claude" },
     { id: "codex", name: "Codex (codex exec)", short: "Codex", tool: "codex" },
     { id: "anthropic", name: "Anthropic", model: "claude-opus-5-6" },
