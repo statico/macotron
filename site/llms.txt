@@ -36,7 +36,7 @@ Native macOS host for JavaScript plugins.
 - [Menu bar](/docs/feature-menu-bar.html): The Macotron menu, its warning dots, and the status items that plugins put in the menu bar.
 - [Meetings and calendar](/docs/feature-meetings.html): Your next meeting in the menu bar, a join overlay when it starts, a mini calendar, and reminders.
 - [Screen tools](/docs/feature-screen-tools.html): Copy text or a QR code off the screen, pick colors, and tint, dim, or brighten the display.
-- [AI](/docs/feature-ai.html): Chat with Apple Intelligence, Claude, or Gemini, translate selected text, and where API keys go.
+- [AI](/docs/feature-ai.html): Chat with an on-device, hosted, or local AI model, translate selected text, and where API keys go.
 - [Browser picker](/docs/feature-browser-picker.html): Open each link in the right browser, by host, or pick one from a panel every time.
 - [Fan control](/docs/feature-fan-control.html): See fan speed in the menu bar and keep the fans at or above 50%, 75%, or 100% with the background helper.
 - [Built-in plugins](/docs/feature-built-in-plugins.html): Every plugin that ships with Macotron, with one line on what it does and what it needs.
@@ -45,7 +45,7 @@ Native macOS host for JavaScript plugins.
 
 - [Globals](/docs/api-globals.html): console, timers, localStorage, and dialogs, plus what a browser or Node has that Macotron does not.
 - [macotron (core)](/docs/api-core.html): Plugin metadata, launcher commands, host events, timers, dialogs, and logging.
-- [macotron.ai](/docs/api-ai.html): Send prompts to Claude, OpenAI, Gemini, or the on-device Apple Intelligence model.
+- [macotron.ai](/docs/api-ai.html): Send prompts to Claude, OpenAI, Gemini, any OpenAI-compatible server, a command-line tool, or the on-device model.
 - [macotron.app](/docs/api-app.html): List, find, launch, switch to, hide, and quit apps, and pick items from their menus.
 - [macotron.appletv](/docs/api-appletv.html): Find Apple TVs on the local network, pair with the PIN they show, and send remote keys.
 - [macotron.audio](/docs/api-audio.html): List audio devices, switch input and output, set volume and mute, and record the microphone.
@@ -69,6 +69,7 @@ Native macOS host for JavaScript plugins.
 - [macotron.keyboard](/docs/api-keyboard.html): Global hotkeys the user can rebind, the current modifier keys, and a Hyper key.
 - [macotron.keychain](/docs/api-keychain.html): Store API keys, tokens, and other secrets in the macOS Keychain.
 - [macotron.launcher](/docs/api-launcher.html): Add rows to the Macotron launcher, from a fixed list or computed from what the user types.
+- [macotron.markdown](/docs/api-markdown.html): Turn Markdown into safe HTML for a panel.
 - [macotron.media](/docs/api-media.html): Read what is playing in any app and send play, pause, next, and previous.
 - [macotron.menubar](/docs/api-menubar.html): Put status items in the menu bar, give them menus, and add rows to the Macotron menu.
 - [macotron.mouse](/docs/api-mouse.html): Read where the pointer is and which buttons are down, and move the pointer.

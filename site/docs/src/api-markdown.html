@@ -1,0 +1,28 @@
+<!-- title: macotron.markdown
+     summary: Turn Markdown into safe HTML for a panel.
+     group: API -->
+<h1>macotron.markdown</h1>
+<p class="lede">Turn Markdown, such as a model's reply, into HTML that a panel can show.</p>
+
+<pre><code class="language-javascript">const reply = await macotron.ai.local().chat("List three uses for a paper clip.");
+macotron.panel.open({
+  title: "Paper Clips",
+  html: macotron.markdown.html(reply),
+});</code></pre>
+
+<h3>html(text: string): string</h3>
+<p>Returns HTML for CommonMark text, with tables and strikethrough. It accepts text that is not complete, so you can call it again each time a part of a reply arrives.</p>
+<p>The result is safe to put in a page:</p>
+<ul>
+  <li>HTML in the text shows as text. It does not become part of the page.</li>
+  <li>An image becomes a link, so nothing loads until the user clicks it.</li>
+  <li>Only <code>http</code>, <code>https</code>, and <code>mailto</code> links work.</li>
+</ul>
+<p>The HTML has no styles of its own. A list item holds its text in a <code>&lt;p&gt;</code>.</p>
+<div class="note"><p>A link that the user clicks replaces the page in the panel. To open links in the browser, handle the click in the page, call <code>preventDefault()</code>, and send the address to your plugin for <a href="/docs/api-url.html">macotron.url.open()</a>.</p></div>
+
+<h2>See also</h2>
+<ul>
+  <li><a href="/docs/api-panel.html">macotron.panel</a></li>
+  <li><a href="/docs/api-ai.html">macotron.ai</a></li>
+</ul>

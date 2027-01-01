@@ -116,11 +116,13 @@ extension JSBridge {
     /// nothing to put on a background queue.
     ///
     /// The closure is a no-op after the first call, and after `reset()` has
-    /// rejected the promise out from under it.
+    /// rejected the promise out from under it. That is when `onCancel` runs, so
+    /// work nobody waits for any more can stop.
     @MainActor
     public static func deferred(
         _ ctx: OpaquePointer,
-        dryRun: Any? = nil
+        dryRun: Any? = nil,
+        onCancel: (() -> Void)? = nil
     ) -> (promise: JSValue, settle: @MainActor (BridgeResult) -> Void) {
         var resolving = [JSValue](repeating: QJS_Undefined(), count: 2)
         let promise = JS_NewPromiseCapability(ctx, &resolving)
@@ -141,6 +143,7 @@ extension JSBridge {
         }
 
         let token = engine.registerPending(resolve: resolve, reject: reject)
+        if let onCancel { engine.onCancelPending(token, onCancel) }
         let file = engine.callerFile(ctx)
         return (promise, { outcome in
             guard let pending = engine.claimPending(token) else { return }

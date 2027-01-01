@@ -82,15 +82,16 @@ public enum PluginCatalog {
         return .modified
     }
 
-    /// Every one-to-one rename Macotron shipped when built-in plugins dropped the
-    /// `demo-` prefix. The list is closed: new catalog entries never need a rename,
-    /// and `demo-night-vision.js`, `demo-gamma-black.js`, and `demo-display-modes.js`
+    /// Every rename Macotron shipped: built-in plugins that dropped the `demo-`
+    /// prefix, and `ai-chat.js`, which `ai-chats.js` replaced and whose chats and
+    /// keys it reads. New catalog entries never need a rename, and
+    /// `demo-night-vision.js`, `demo-gamma-black.js`, and `demo-display-modes.js`
     /// stay put because `screen-effects.js` replaced all three, and
     /// `demo-browser-profiles.js` and `demo-url-router.js` because
     /// `browser-picker.js` replaced both.
     public static let legacyRenames: [String: String] = Dictionary(
         uniqueKeysWithValues: """
-        ai-chat appearance audio batch-rename battery brightness browser-picker calculator \
+        appearance audio batch-rename battery brightness browser-picker calculator \
         calendar clipboard-history clipboard-image color-picker cpu-graph datetime devutils \
         disk-usage fan file-search focus-idle gestures heic-to-jpeg hid hyper icon-rainbow \
         idle layouts lock-screen lorem meetings notes now-playing ocr \
@@ -98,6 +99,7 @@ public enum PluginCatalog {
         screenshot-rename security-checklist share shortcuts snippets spaces system-metrics \
         system-settings usb weather wifi window-grid window-switcher windows
         """.split(whereSeparator: \.isWhitespace).map { ("demo-\($0).js", "\($0).js") }
+            + [("ai-chat.js", "ai-chats.js"), ("demo-ai-chat.js", "ai-chats.js")]
     )
 }
 

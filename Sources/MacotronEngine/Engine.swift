@@ -43,7 +43,7 @@ public struct RegisteredHotkey {
 @MainActor
 public final class Engine {
     /// Semver of the plugin-facing JS API (`macotron.version.api`).
-    nonisolated public static let apiVersion = "1.9.0"
+    nonisolated public static let apiVersion = "1.10.0"
 
     /// Heap ceiling for all plugins together. Generous for scripting work, low
     /// enough that a runaway allocation throws instead of swapping the Mac.
@@ -89,6 +89,8 @@ public final class Engine {
         public let resolve: JSValue
         public let reject: JSValue
         public let extras: [JSValue]
+        /// Stops the native work behind the promise. Run on cancel and on reset.
+        public var onCancel: (() -> Void)?
     }
 
     private var pendingCompletions: [UInt64: PendingCompletion] = [:]
@@ -767,6 +769,11 @@ public final class Engine {
         pendingCompletions.removeValue(forKey: token)
     }
 
+    /// Say how to stop an in-flight operation, once there is something to stop.
+    public func onCancelPending(_ token: UInt64, _ stop: @escaping () -> Void) {
+        pendingCompletions[token]?.onCancel = stop
+    }
+
     /// True while the operation is still in flight (for progress callbacks).
     public func isPending(_ token: UInt64) -> Bool {
         pendingCompletions[token] != nil
@@ -782,6 +789,7 @@ public final class Engine {
             let batch = pendingCompletions
             pendingCompletions.removeAll()
             for pending in batch.values {
+                pending.onCancel?()
                 // ponytail: after 64 re-arm rounds, free without running the
                 // rejection (a handler is spawning work in a loop); JS never
                 // observes the settle but the context stays safe to free.

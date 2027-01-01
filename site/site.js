@@ -239,7 +239,7 @@ const CARDS = [
     ["Window Switcher", "Hold Option and press Tab."],
   ]],
   ["More plugins", [
-    ["AI Chat", "On-device model, Claude, or Gemini."],
+    ["AI Chats", "Saved chats with any AI model, on your Mac or hosted."],
     ["Appearance", "Toggle system light and dark mode."],
     ["Audio", "Cycle the default output device."],
     ["Batch Rename", "Prefix today's Downloads with the date."],
@@ -270,6 +270,7 @@ const CARDS = [
     ["Pomodoro", "A 25-minute focus timer."],
     ["Present Mode", "Hide desktop icons for a talk."],
     ["Profiles", "Light mode at home, dark mode at work."],
+    ["Quick AI Chat", "Ask in a small panel. Nothing is saved."],
     ["Regex Workbench", "Test a pattern against a haystack."],
     ["Screen Effects", "Night vision, extra dark, Night Shift."],
     ["Screen Summary", "Summarize a selection with Claude."],

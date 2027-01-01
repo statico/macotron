@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI · Macotron</title>
-  <meta name="description" content="Chat with Apple Intelligence, Claude, or Gemini, translate selected text, and where API keys go.">
+  <meta name="description" content="Chat with an on-device, hosted, or local AI model, translate selected text, and where API keys go.">
   <meta name="ai-disclosure" content="ai-generated">
   <meta property="og:title" content="AI · Macotron">
-  <meta property="og:description" content="Chat with Apple Intelligence, Claude, or Gemini, translate selected text, and where API keys go.">
+  <meta property="og:description" content="Chat with an on-device, hosted, or local AI model, translate selected text, and where API keys go.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Macotron">
   <meta property="og:url" content="https://macotron.statico.io/docs/feature-ai.html">
@@ -105,6 +105,7 @@
 <a href="/docs/api-keyboard.html">macotron.keyboard</a>
 <a href="/docs/api-keychain.html">macotron.keychain</a>
 <a href="/docs/api-launcher.html">macotron.launcher</a>
+<a href="/docs/api-markdown.html">macotron.markdown</a>
 <a href="/docs/api-media.html">macotron.media</a>
 <a href="/docs/api-menubar.html">macotron.menubar</a>
 <a href="/docs/api-mouse.html">macotron.mouse</a>
@@ -136,31 +137,35 @@
 </nav>
 <article class="doc">
 <h1>AI</h1>
-<p class="lede">Built-in plugins open a chat window, translate the text you selected, and describe a part of the screen. They use the on-device Apple Intelligence model or a cloud model with your own API key.</p>
+<p class="lede">Built-in plugins answer quick questions, keep longer chats, translate the text you selected, and describe a part of the screen. They use the on-device Apple Intelligence model, or a different source that you set up.</p>
 
-<h2 id="providers">Providers</h2>
+<h2 id="quick-ai-chat">Quick AI Chat</h2>
+<p><b>Quick AI Chat</b> (<code>quick-ai-chat.js</code>) adds the launcher command <b>Quick AI Chat</b>. It opens a small panel in the center of the screen. Type a question and press Return. You can ask more questions in the same panel. Nothing is saved: when you close the panel, the chat is gone.</p>
+<p>To stop a reply, press Escape. To close the panel, press Escape again.</p>
+
+<h2 id="ai-chats">AI Chats</h2>
+<p><b>AI Chats</b> (<code>ai-chats.js</code>) adds the launcher command <b>AI Chats</b>. It opens a window with your chats on the left and the open chat on the right. Your 200 most recent chats are saved on your Mac.</p>
+<ul>
+  <li>To start a chat, click <b>New Chat</b> or press ⌘N. The model writes a short title after its first reply.</li>
+  <li>To rename a chat, double-click it.</li>
+  <li>To delete a chat, point to it, click ✕, then click <b>Delete</b>. You cannot undo this.</li>
+</ul>
+<p>If you close the window during a reply, the reply continues. It is there when you open the window again. AI Chats replaced AI Chat Window, and keeps its chats and API keys.</p>
+
+<h2 id="where-answers-come-from">Where answers come from</h2>
+<p>Each of the two plugins has its own settings, in Settings → Plugins. <b>Answers come from</b> picks the source. The panel shows the source in grey below the message box. Click it to open the settings.</p>
 <table>
-  <thead><tr><th>Provider</th><th>Needs</th></tr></thead>
+  <thead><tr><th>Source</th><th>Needs</th></tr></thead>
   <tbody>
-    <tr><td>Apple Intelligence (on-device)</td><td>macOS 26 Tahoe, a Mac that supports Apple Intelligence, and Apple Intelligence turned on in System Settings. No key, and nothing leaves your Mac.</td></tr>
-    <tr><td>Claude (Anthropic)</td><td>An Anthropic API key.</td></tr>
-    <tr><td>Gemini (Google)</td><td>A Gemini API key.</td></tr>
-    <tr><td>OpenAI</td><td>An OpenAI API key. No built-in plugin uses it, but your own plugins can.</td></tr>
+    <tr><td>On-device (Apple Intelligence), the default</td><td>macOS 26 Tahoe, a Mac that supports Apple Intelligence, and Apple Intelligence turned on in System Settings. No key, and nothing leaves your Mac.</td></tr>
+    <tr><td>Claude Code, Codex</td><td>The command-line tool, installed and signed in. Macotron does not install it.</td></tr>
+    <tr><td>Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, xAI, Mistral, DeepSeek, Cerebras, Together AI, Fireworks, Moonshot (Kimi), Z.ai (GLM)</td><td>An API key from that service.</td></tr>
+    <tr><td>Ollama, LM Studio</td><td>The app, running with its server on. Change <b>Base URL</b> only if you changed the server's address.</td></tr>
+    <tr><td>Other OpenAI-compatible server</td><td>The server's base URL, and a key if the server asks for one.</td></tr>
   </tbody>
 </table>
-<p>When the on-device model cannot run, the plugin shows why: the Mac cannot run Apple Intelligence, Apple Intelligence is off, or the model is still downloading.</p>
-
-<h2 id="ai-chat-window">AI Chat Window</h2>
-<p><b>AI Chat Window</b> (<code>ai-chat.js</code>) adds the launcher command <b>AI Chat</b>. It opens a chat panel where replies stream in as the model writes them, with Markdown formatting. A menu at the top of the panel picks the model for the next message, and <b>+</b> starts a new chat. The plugin keeps your 50 most recent chats, so they are still there after a restart.</p>
-<p>Settings → Plugins → AI Chat Window has these settings:</p>
-<table>
-  <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
-  <tbody>
-    <tr><td>Model</td><td>The default model: <b>On-device (Apple Intelligence)</b> (the default), <b>Claude Sonnet</b>, <b>Claude Opus</b>, or <b>Gemini Flash</b>.</td></tr>
-    <tr><td>Anthropic API key</td><td>Needed for the Claude models.</td></tr>
-    <tr><td>Gemini API key</td><td>Needed for Gemini Flash.</td></tr>
-  </tbody>
-</table>
+<p>The <b>Model</b> field is optional. When it is empty, the plugin uses the model in the grey hint.</p>
+<p>When the source cannot answer, the panel shows why, with the buttons <b>Try Again</b> and <b>Open Settings</b>.</p>
 
 <h2 id="translate-selected-text">Translate Selected Text</h2>
 <p><b>Translate Selected Text</b> (<code>translate.js</code>) adds the launcher command <b>Translate Selection</b>. Select text in any app, run the command, and a panel shows the translation above the original. It uses the on-device model only.</p>
@@ -169,11 +174,11 @@
 
 <h2 id="screen-summary">Screen Summary</h2>
 <p><b>Screen Summary Example</b> (<code>screen-ai-summary.js</code>) shows how a plugin sends a screenshot to a model. Press ⌘⇧S, or run <b>Summarize Screen</b>, then drag a box. The plugin sends the image to Claude and shows a short description in a notification. It needs Screen Recording.</p>
-<div class="note"><p>As shipped, this example has no API key setting and passes no key, so the command fails with a missing-key error. Add a <code>password</code> option and pass it as <code>apiKey</code> to make it work. AI Chat Window shows how.</p></div>
+<div class="note"><p>As shipped, this example has no API key setting and passes no key, so the command fails with a missing-key error. Add a <code>password</code> option and pass it as <code>apiKey</code> to make it work. The example in <a href="#api-keys">API keys</a> shows how.</p></div>
 
 <h2 id="api-keys">API keys</h2>
 <p>Enter API keys in a plugin's settings, in Settings → Plugins. A key field stores the key in the macOS Keychain. <code>settings.json</code> keeps only a reference to the Keychain item, so the key never lands in your workdir or its git history.</p>
-<p>Each plugin has its own key fields. Entering an Anthropic key in AI Chat Window does not give it to other plugins. In your own plugins, declare a <code>password</code> option for each key:</p>
+<p>Each plugin has its own key fields. A key that you enter in Quick AI Chat does not go to AI Chats. In your own plugins, declare a <code>password</code> option for each key:</p>
 <pre><code class="language-javascript"><span class="tok-kw">const</span> opts = <span class="tok-fn">macotron</span>.plugin({
   title: <span class="tok-str">"Ask Claude"</span>,
   description: <span class="tok-str">"Ask Claude about the clipboard."</span>,

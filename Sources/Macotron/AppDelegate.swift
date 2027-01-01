@@ -622,6 +622,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                         if rank($0.key) != rank($1.key) { return rank($0.key) < rank($1.key) }
                         return $0.key < $1.key
                     }) {
+                        guard PluginOptions.isVisible(def, in: optionsDefs, settings: fileSettings) else { continue }
                         let type = def["type"] as? String ?? "string"
                         let label = def["label"] as? String ?? key
                         let defaultValue = def["default"] ?? ""

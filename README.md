@@ -119,7 +119,8 @@ Everything hangs off a `macotron` global. Plugins are plain JavaScript on QuickJ
 | `homekit` / `dock` | Home scenes, run as shortcuts from a Shortcuts folder; Dock tile badges |
 | `shortcuts` / `url` | Run Shortcuts.app; route schemes and hosts, `setDefaultHandler`, `onFallback` |
 | `ax` | Focused element, selected text, tree walk, press, `setValue` |
-| `ai` | Apple Intelligence on-device, Claude, Gemini, OpenAI; chat and streaming |
+| `ai` | Apple Intelligence on-device, Claude, Gemini, OpenAI, any OpenAI-compatible server, Claude Code, Codex; chat and streaming |
+| `markdown` | Markdown to safe HTML for a panel |
 | `plist` / `prefs` | Read property lists; read and write app preferences without `defaults` |
 | `disks` / `image` / `speech` | List and eject disks; convert images; speak text |
 | `keychain` | `get`, `set`, `delete`, `has` for secrets that never touch `settings.json`; keys are per plugin |

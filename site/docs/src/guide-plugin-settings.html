@@ -79,6 +79,7 @@ console.log("chat: model =", opts.model);</code></pre>
   <li><code>default</code>: the value before the user changes it. <code>password</code> has no default.</li>
   <li><code>required</code>: when <code>true</code>, Settings marks the field <strong>Required</strong> and lists it first.</li>
   <li><code>help</code>: a sentence under the field. Put the explanation here and keep the label short.</li>
+  <li><code>showIf</code>: shows the field only when another option has a given value, such as <code>showIf: { source: "custom" }</code>. An array accepts any of its values. A hidden field keeps its value.</li>
 </ul>
 <p>Text, number, password, file, and directory options also take <code>placeholder</code>, the grey hint shown while the field is empty. It is read at load, so it can show live state:</p>
 <pre><code class="language-javascript">locale: { type: "string", label: "Locale", placeholder: macotron.system.locale().language },</code></pre>

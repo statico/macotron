@@ -75,6 +75,13 @@
     <string>Macotron plugins can read the Bluetooth radio, list paired devices, and turn Bluetooth on or off.</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Macotron plugins can find Apple TVs and other devices on your local network.</string>
+    <!-- Model servers on this Mac and this network (Ollama, LM Studio) speak
+         plain http. Everything on the internet still has to use https. -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
     <key>NSBonjourServices</key>
     <array>
         <string>_companion-link._tcp</string>

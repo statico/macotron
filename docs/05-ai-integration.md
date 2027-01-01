@@ -23,13 +23,17 @@ Plugins call `macotron.ai` for cloud or on-device models:
 ```javascript
 macotron.ai.claude({ model?, apiKey? })
 macotron.ai.anthropic({ model?, apiKey? })  // same as claude
-macotron.ai.openai({ model?, apiKey? })
+macotron.ai.openai({ model?, apiKey?, baseURL? })  // baseURL: any OpenAI-compatible server
 macotron.ai.gemini({ model?, apiKey? })
+macotron.ai.cli({ tool?: "claude"|"codex", model? })  // the user's own install
 macotron.ai.local()
+
+macotron.ai.options()          // settings that let the user pick a source
+macotron.ai.fromOptions(opts)  // the client for that choice, with a .label
 
 // string or [{ role: "user"|"assistant", content }]
 await ai.chat(promptOrMessages, { system?, model?, maxTokens?, temperature? })
-await ai.stream(promptOrMessages, { system?, onChunk?, ... })  // Promise<string>
+await ai.stream(promptOrMessages, { system?, onChunk?, ... })  // Promise<string> with .cancel()
 ```
 
 Multi-turn: pass the full message list each call. Persist history in plugin code
@@ -37,7 +41,9 @@ Multi-turn: pass the full message list each call. Persist history in plugin code
 
 Store API keys in the Keychain, not in plugin source or git: declare a `password` option, or use `macotron.keychain`, whose keys are per plugin.
 
-Default models: `claude-opus-5-5` for Claude and `gemini-2.5-flash` for Gemini. `temperature` is sent only when the plugin passes it.
+`macotron.markdown.html(text)` turns a reply into safe HTML for a panel.
+
+Default models: `claude-opus-5-6` for Claude, `gpt-6.2-sol` for OpenAI, and `gemini-3.8-flash` for Gemini. `temperature` is sent only when the plugin passes it.
 
 ## Foundation Models
 

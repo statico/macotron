@@ -507,9 +507,47 @@ declare const macotron: {
     ai: {
         claude(opts?: { model?: string; apiKey?: string }): AIClient;
         anthropic(opts?: { model?: string; apiKey?: string }): AIClient;
-        openai(opts?: { model?: string; apiKey?: string }): AIClient;
+        /**
+         * OpenAI, or any server that speaks its Chat Completions API when
+         * `baseURL` is set. `baseURL` includes the version path, such as
+         * `https://api.groq.com/openai/v1` or `http://127.0.0.1:11434/v1`. With
+         * a `baseURL` the key is optional, and a missing `model` means the
+         * first one the server lists.
+         */
+        openai(opts?: { model?: string; apiKey?: string; baseURL?: string }): AIClient;
         gemini(opts?: { model?: string; apiKey?: string }): AIClient;
+        /**
+         * Claude Code or Codex, as the user installed it and signed in to it.
+         * Runs as a plain chat model: no project rules, no saved session, and
+         * Claude Code gets no tools. Codex has no switch for that, so it runs in
+         * its read-only sandbox, where it can still read files. It sends its
+         * reply in one piece.
+         */
+        cli(opts?: { tool?: "claude" | "codex"; model?: string }): AIClient;
         local(): AIClient;
+        /**
+         * Plugin options that let the user pick where answers come from: on
+         * device, a command-line tool, a hosted service, or a local server.
+         * Spread them into `options`, then pass the result of
+         * `macotron.plugin()` to `fromOptions()`.
+         *
+         * @example
+         * const opts = macotron.plugin({ title: "Ask", options: macotron.ai.options() });
+         * const ai = macotron.ai.fromOptions(opts);
+         * const reply = await ai.chat("Hello");
+         */
+        options(): Record<string, MacotronPluginOption>;
+        /** The client the user picked. `label` names it, such as "Groq · openai/gpt-oss-120b". */
+        fromOptions(opts: Record<string, any>): AIClient & { label: string };
+    };
+
+    markdown: {
+        /**
+         * Markdown as HTML for a panel: CommonMark, tables and strikethrough.
+         * Safe to put in `innerHTML`: raw HTML in the text is escaped, images
+         * become links, and only http, https and mailto links survive.
+         */
+        html(markdown: string): string;
     };
 
     spotlight: {
@@ -1140,7 +1178,8 @@ declare const macotron: {
      *
      * Every option takes `label` (shown in Settings), optional `default`,
      * and optional `required` (Settings shows a "Needs setup" hint while unset;
-     * commands are not blocked).
+     * commands are not blocked). `showIf: { source: "openai" }` hides an option
+     * until the option it names holds that value, or one of a list of values.
      *
      * Users configure values in Macotron Settings → Plugins. Never write real
      * secrets into settings.json or plugin source.
@@ -1197,7 +1236,10 @@ type MacotronPermission =
     | "accessibility" | "inputMonitoring" | "screenRecording" | "camera" | "microphone"
     | "calendar" | "automation" | "menuBar" | "helper";
 
-type MacotronPluginOption =
+type MacotronPluginOption = {
+    /** Show this option only while every named option holds the value, or one of the values. */
+    showIf?: Record<string, string | string[]>;
+} & (
     | { type: "string"; label: string; default?: string; required?: boolean; placeholder?: string; help?: string }
     | { type: "text"; label: string; default?: string; required?: boolean; placeholder?: string; help?: string }
     | { type: "boolean"; label: string; default?: boolean; required?: boolean; help?: string }
@@ -1208,7 +1250,8 @@ type MacotronPluginOption =
     | { type: "password"; label: string; required?: boolean; placeholder?: string; help?: string }
     | { type: "file"; label: string; default?: string; required?: boolean; placeholder?: string; help?: string }
     | { type: "directory"; label: string; default?: string; required?: boolean; placeholder?: string; help?: string }
-    | { type: "calendars"; label: string; default?: string[]; required?: boolean; help?: string };
+    | { type: "calendars"; label: string; default?: string[]; required?: boolean; help?: string }
+);
 
 interface HTTPOptions {
     headers?: Record<string, string>;
@@ -1244,6 +1287,12 @@ interface AIChatMessage {
     content: string;
 }
 
+/** Resolves to the whole reply, and rejects with a message fit to show. */
+interface AIStream extends Promise<string> {
+    /** Stop the model. The promise rejects with "Cancelled". Not on a promise from `.then()`. */
+    cancel(): void;
+}
+
 interface AIClient {
     chat(
         promptOrMessages: string | AIChatMessage[],
@@ -1258,7 +1307,7 @@ interface AIClient {
             temperature?: number;
             onChunk?: (chunk: string) => void;
         }
-    ): Promise<string>;
+    ): AIStream;
 }
 
 declare const console: {

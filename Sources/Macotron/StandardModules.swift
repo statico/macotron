@@ -30,6 +30,7 @@ func registerStandardModules(in engine: Engine) {
     engine.addModule(SpotlightModule())
     engine.addModule(FilesModule())
     engine.addModule(AIModule())
+    engine.addModule(MarkdownModule())
     engine.addModule(PanelModule())
     engine.addModule(CalendarModule())
     engine.addModule(ContactsModule())

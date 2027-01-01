@@ -36,11 +36,25 @@ public final class AIModule: NativeModule {
             return AIModule.client(ctx, "gemini", argc, argv)
         }
 
+        // macotron.ai.cli({ tool: "claude" | "codex", model? }): a command-line
+        // tool the user has installed and signed in to.
+        JSBridge.fn(ctx, aiObj, "cli", 1) { ctx, _, argc, argv in
+            guard let ctx else { return QJS_Undefined() }
+            var tool = CLIProvider.Tool.claude
+            if let argv, argc >= 1, JS_IsObject(argv[0]), let name = JSBridge.string(ctx, argv[0], "tool") {
+                guard let named = CLIProvider.Tool(rawValue: name) else {
+                    return "ai.cli: tool must be \"claude\" or \"codex\"".withCString { QJS_ThrowTypeError(ctx, $0) }
+                }
+                tool = named
+            }
+            return AIModule.client(ctx, "cli-\(tool.rawValue)", argc, argv)
+        }
+
         // local takes no key or model: it is whatever is running on this Mac.
         JSBridge.fn(ctx, aiObj, "local", 0) { ctx, _, _, _ in
             guard let ctx else { return QJS_Undefined() }
             return AIModule.createClientObject(
-                ctx: ctx, providerName: "local", apiKey: nil, model: nil
+                ctx: ctx, providerName: "local", apiKey: nil, model: nil, baseURL: nil
             )
         }
 
@@ -57,7 +71,8 @@ public final class AIModule: NativeModule {
         ctx: OpaquePointer,
         providerName: String,
         apiKey: String?,
-        model: String?
+        model: String?,
+        baseURL: String?
     ) -> JSValue {
         let clientObj = JS_NewObject(ctx)
 
@@ -67,6 +82,9 @@ public final class AIModule: NativeModule {
         }
         if let model {
             JS_SetPropertyStr(ctx, clientObj, "_model", JSBridge.newString(ctx, model))
+        }
+        if let baseURL {
+            JS_SetPropertyStr(ctx, clientObj, "_baseURL", JSBridge.newString(ctx, baseURL))
         }
 
         JSBridge.fn(ctx, clientObj, "chat", 2) { ctx, thisVal, argc, argv -> JSValue in
@@ -81,10 +99,11 @@ public final class AIModule: NativeModule {
                 return "Unknown AI provider".withCString { QJS_ThrowTypeError(ctx, $0) }
             }
 
-            let (promise, settle) = JSBridge.deferred(ctx, dryRun: "")
+            var task: Task<Void, Never>?
+            let (promise, settle) = JSBridge.deferred(ctx, dryRun: "", onCancel: { task?.cancel() })
             // deferred has already resolved the stub; do not go to the network.
             if Engine.isDryRun(ctx) { return promise }
-            Task.detached {
+            task = Task.detached {
                 do {
                     let text = try await call.provider.chat(messages: messages, options: call.options)
                     await MainActor.run { settle(.value(text)) }
@@ -140,10 +159,27 @@ public final class AIModule: NativeModule {
                 reject: reject,
                 extras: jsOnChunk.map { [$0] } ?? []
             )
+            // promise.cancel() stops the model. The token is bound to the
+            // function, out of reach of JS: every module's promises share them.
+            var bound = JSBridge.newFloat64(ctx, Double(token))
+            let cancel = JS_NewCFunctionData(ctx, { ctx, _, _, _, _, data in
+                guard let ctx, let data, let engine = Engine.of(ctx) else { return QJS_Undefined() }
+                let token = UInt64(JSBridge.toDouble(ctx, data[0]))
+                // JS is still on the stack, so whoever called in drains the queue.
+                MainActor.assumeIsolated {
+                    AIModule.settleStream(engine, ctx, nil, token, ok: false, "Cancelled", drain: false)
+                }
+                return QJS_Undefined()
+            }, 0, 0, 1, &bound)
+            JS_SetPropertyStr(ctx, promise, "cancel", cancel)
+
             nonisolated(unsafe) let capturedCtx = ctx
             let capturedOnChunk = jsOnChunk
+            // Whose code this is, so `settings.open` and the like still know
+            // after the await.
+            let file = engine.callerFile(ctx)
 
-            Task.detached {
+            let task = Task.detached {
                 do {
                     let text = try await call.provider.stream(
                         messages: messages,
@@ -152,60 +188,84 @@ public final class AIModule: NativeModule {
                             DispatchQueue.main.async {
                                 MainActor.assumeIsolated {
                                     guard engine.isPending(token), let capturedOnChunk else { return }
-                                    var arg = JSBridge.newString(capturedCtx, chunk)
-                                    _ = JS_Call(capturedCtx, capturedOnChunk, QJS_Undefined(), 1, &arg)
-                                    JS_FreeValue(capturedCtx, arg)
-                                    engine.drainJobQueue()
+                                    engine.withEvaluatingFile(file) {
+                                        let arg = JSBridge.newString(capturedCtx, chunk)
+                                        // The callback may cancel, which frees it.
+                                        let callback = JS_DupValue(capturedCtx, capturedOnChunk)
+                                        if let result = engine.callJS(callback, [arg], label: "ai onChunk") {
+                                            JS_FreeValue(capturedCtx, result)
+                                        }
+                                        JS_FreeValue(capturedCtx, callback)
+                                        JS_FreeValue(capturedCtx, arg)
+                                    }
                                 }
                             }
                         }
                     )
-                    await MainActor.run {
-                        AIModule.settleStream(engine, capturedCtx, token, ok: true, text)
+                    // Through the same queue as the chunks, so the last one
+                    // cannot arrive after the promise has settled.
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated {
+                            AIModule.settleStream(engine, capturedCtx, file, token, ok: true, text)
+                        }
                     }
                 } catch {
-                    await MainActor.run {
-                        AIModule.settleStream(
-                            engine, capturedCtx, token, ok: false, error.localizedDescription
-                        )
+                    let message = error.localizedDescription
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated {
+                            AIModule.settleStream(engine, capturedCtx, file, token, ok: false, message)
+                        }
                     }
                 }
             }
+            engine.onCancelPending(token) { task.cancel() }
             return promise
         }
 
         return clientObj
     }
 
-    /// Settle one stream promise and free everything it held: the capability
-    /// pair and the chunk callback registered alongside it. Resolve and reject
-    /// were the same eleven lines twice.
+    /// Settle one stream promise, stop whatever still runs behind it, and free
+    /// everything it held: the capability pair and the chunk callback
+    /// registered alongside it.
     @MainActor
     fileprivate static func settleStream(
-        _ engine: Engine, _ ctx: OpaquePointer, _ token: UInt64, ok: Bool, _ text: String
+        _ engine: Engine, _ ctx: OpaquePointer, _ file: String?, _ token: UInt64, ok: Bool, _ text: String,
+        drain: Bool = true
     ) {
         guard let pending = engine.claimPending(token) else { return }
-        var value = JSBridge.newString(ctx, text)
-        _ = JS_Call(ctx, ok ? pending.resolve : pending.reject, QJS_Undefined(), 1, &value)
-        JS_FreeValue(ctx, value)
-        JS_FreeValue(ctx, pending.resolve)
-        JS_FreeValue(ctx, pending.reject)
-        for extra in pending.extras { JS_FreeValue(ctx, extra) }
-        engine.drainJobQueue()
+        pending.onCancel?()
+        engine.withEvaluatingFile(file) {
+            let value = JSBridge.newString(ctx, text)
+            if let result = engine.callJS(ok ? pending.resolve : pending.reject, [value], label: "ai stream", drain: drain) {
+                JS_FreeValue(ctx, result)
+            }
+            JS_FreeValue(ctx, value)
+            JS_FreeValue(ctx, pending.resolve)
+            JS_FreeValue(ctx, pending.reject)
+            for extra in pending.extras { JS_FreeValue(ctx, extra) }
+        }
     }
 
-    /// A client object from an optional `{ apiKey, model }` argument. The four
-    /// provider factories differed only in the name they pass through here.
+    /// A client object from an optional `{ apiKey, model, baseURL }` argument.
+    /// These come straight from Settings fields: trim what a paste drags in, and
+    /// read a blank key or model as not set. A blank base URL stays blank, so
+    /// that it fails rather than sends someone else's key to OpenAI.
     private static func client(
         _ ctx: OpaquePointer, _ name: String, _ argc: Int32, _ argv: UnsafePointer<JSValue>?
     ) -> JSValue {
         var apiKey: String?
         var model: String?
+        var baseURL: String?
         if let argv, argc >= 1, JS_IsObject(argv[0]) {
-            apiKey = JSBridge.string(ctx, argv[0], "apiKey")
-            model = JSBridge.string(ctx, argv[0], "model")
+            func field(_ key: String) -> String? {
+                JSBridge.string(ctx, argv[0], key)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            apiKey = field("apiKey").flatMap { $0.isEmpty ? nil : $0 }
+            model = field("model").flatMap { $0.isEmpty ? nil : $0 }
+            baseURL = field("baseURL")
         }
-        return createClientObject(ctx: ctx, providerName: name, apiKey: apiKey, model: model)
+        return createClientObject(ctx: ctx, providerName: name, apiKey: apiKey, model: model, baseURL: baseURL)
     }
 
     /// The provider stamped on the client object plus the per-request options
@@ -217,17 +277,19 @@ public final class AIModule: NativeModule {
         let name = JSBridge.string(ctx, thisVal, "_provider") ?? "unknown"
         let apiKey = JSBridge.string(ctx, thisVal, "_apiKey")
         let storedModel = JSBridge.string(ctx, thisVal, "_model")
-        guard let provider = provider(name, apiKey: apiKey, model: storedModel) else { return nil }
+        let baseURL = JSBridge.string(ctx, thisVal, "_baseURL")
+        guard let provider = provider(name, apiKey: apiKey, model: storedModel, baseURL: baseURL) else { return nil }
 
         var model = storedModel
-        var maxTokens = 4096
+        var maxTokens: Int?
         var temperature: Double?
         var systemPrompt: String?
         if let argv, argc >= 2, JS_IsObject(argv[1]) {
             let opts = argv[1]
             model = JSBridge.string(ctx, opts, "model") ?? storedModel
-            maxTokens = JSBridge.int(ctx, opts, "maxTokens") ?? maxTokens
-            temperature = JSBridge.double(ctx, opts, "temperature")
+            maxTokens = JSBridge.int(ctx, opts, "maxTokens")
+            // JSONSerialization raises on NaN, which Swift cannot catch.
+            temperature = JSBridge.double(ctx, opts, "temperature").flatMap { $0.isFinite ? $0 : nil }
             systemPrompt = JSBridge.string(ctx, opts, "system")
         }
         return (provider, AIRequestOptions(
@@ -250,7 +312,7 @@ public final class AIModule: NativeModule {
         }
         let length = Int(JSBridge.toInt32(ctx, lengthVal))
         var messages: [AIChatMessage] = []
-        for i in 0..<length {
+        for i in 0..<max(0, length) {
             let elem = JS_GetPropertyUint32(ctx, value, UInt32(i))
             defer { JS_FreeValue(ctx, elem) }
             let roleVal = JSBridge.getProperty(ctx, elem, "role")
@@ -266,12 +328,14 @@ public final class AIModule: NativeModule {
         return try AIChatMessages.normalize(messages)
     }
 
-    private static func provider(_ name: String, apiKey: String?, model: String?) -> AIProvider? {
+    private static func provider(_ name: String, apiKey: String?, model: String?, baseURL: String?) -> AIProvider? {
         switch name {
         case "claude": return ClaudeProvider(apiKey: apiKey, model: model)
-        case "openai": return OpenAIProvider(apiKey: apiKey, model: model)
+        case "openai": return OpenAIProvider(apiKey: apiKey, model: model, baseURL: baseURL)
         case "gemini": return GeminiProvider(apiKey: apiKey, model: model)
         case "local": return LocalProvider()
+        case "cli-claude": return CLIProvider(tool: .claude, model: model)
+        case "cli-codex": return CLIProvider(tool: .codex, model: model)
         default: return nil
         }
     }

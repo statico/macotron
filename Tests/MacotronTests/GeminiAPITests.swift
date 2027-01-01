@@ -6,10 +6,10 @@ import Testing
 struct GeminiAPITests {
     @Test("reads candidate text")
     func parse() {
-        let data = Data("""
-        {"candidates":[{"content":{"parts":[{"text":"Hello"},{"text":" world"}]}}]}
-        """.utf8)
-        #expect(GeminiAPI.text(from: data) == "Hello world")
+        let event: [String: Any] = [
+            "candidates": [["content": ["parts": [["text": "Hello"], ["text": " world"]]]]],
+        ]
+        #expect(GeminiAPI.text(from: event) == "Hello world")
     }
 }
 

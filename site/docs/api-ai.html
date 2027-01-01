@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>macotron.ai · Macotron</title>
-  <meta name="description" content="Send prompts to Claude, OpenAI, Gemini, or the on-device Apple Intelligence model.">
+  <meta name="description" content="Send prompts to Claude, OpenAI, Gemini, any OpenAI-compatible server, a command-line tool, or the on-device model.">
   <meta name="ai-disclosure" content="ai-generated">
   <meta property="og:title" content="macotron.ai · Macotron">
-  <meta property="og:description" content="Send prompts to Claude, OpenAI, Gemini, or the on-device Apple Intelligence model.">
+  <meta property="og:description" content="Send prompts to Claude, OpenAI, Gemini, any OpenAI-compatible server, a command-line tool, or the on-device model.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Macotron">
   <meta property="og:url" content="https://macotron.statico.io/docs/api-ai.html">
@@ -105,6 +105,7 @@
 <a href="/docs/api-keyboard.html">macotron.keyboard</a>
 <a href="/docs/api-keychain.html">macotron.keychain</a>
 <a href="/docs/api-launcher.html">macotron.launcher</a>
+<a href="/docs/api-markdown.html">macotron.markdown</a>
 <a href="/docs/api-media.html">macotron.media</a>
 <a href="/docs/api-menubar.html">macotron.menubar</a>
 <a href="/docs/api-mouse.html">macotron.mouse</a>
@@ -136,7 +137,7 @@
 </nav>
 <article class="doc">
 <h1>macotron.ai</h1>
-<p class="lede">Send prompts to Anthropic Claude, OpenAI, Google Gemini, or the on-device Apple Intelligence model, and get the reply as a string or as a stream of chunks.</p>
+<p class="lede">Send prompts to a hosted model, a server on your Mac, a command-line tool, or the on-device Apple Intelligence model, and get the reply as a string or as a stream of chunks.</p>
 
 <pre><code class="language-javascript"><span class="tok-kw">const</span> opts = <span class="tok-fn">macotron</span>.plugin({
   title: <span class="tok-str">"Summarize"</span>,
@@ -145,7 +146,7 @@
   },
 });
 
-<span class="tok-kw">const</span> ai = <span class="tok-fn">macotron</span>.ai.claude({ apiKey: opts.apiKey, model: <span class="tok-str">"claude-sonnet-5-5"</span> });
+<span class="tok-kw">const</span> ai = <span class="tok-fn">macotron</span>.ai.claude({ apiKey: opts.apiKey, model: <span class="tok-str">"claude-sonnet-5-6"</span> });
 <span class="tok-kw">const</span> summary = <span class="tok-kw">await</span> ai.chat(<span class="tok-fn">macotron</span>.clipboard.text(), {
   system: <span class="tok-str">"Summarize the text in one sentence."</span>,
 });
@@ -157,31 +158,51 @@
 <table>
   <thead><tr><th>Factory</th><th>Service</th><th>Default model</th></tr></thead>
   <tbody>
-    <tr><td><code>claude()</code>, <code>anthropic()</code></td><td>Anthropic Messages API</td><td><code>claude-opus-5-5</code></td></tr>
-    <tr><td><code>openai()</code></td><td>OpenAI Chat Completions API</td><td><code>gpt-4o</code></td></tr>
-    <tr><td><code>gemini()</code></td><td>Google Gemini API</td><td><code>gemini-2.5-flash</code></td></tr>
+    <tr><td><code>claude()</code>, <code>anthropic()</code></td><td>Anthropic Messages API</td><td><code>claude-opus-5-6</code></td></tr>
+    <tr><td><code>openai()</code></td><td>OpenAI, or any server with the same Chat Completions API</td><td><code>gpt-6.2-sol</code></td></tr>
+    <tr><td><code>gemini()</code></td><td>Google Gemini API</td><td><code>gemini-3.8-flash</code></td></tr>
+    <tr><td><code>cli()</code></td><td>Claude Code or Codex, installed on this Mac</td><td>The tool's own default</td></tr>
     <tr><td><code>local()</code></td><td>Apple Foundation Models, on this Mac</td><td>The system language model</td></tr>
   </tbody>
 </table>
 
 <h3 id="claude-opts-model-string-apikey-string-aiclient">claude(opts?: { model?: string; apiKey?: string }): AIClient</h3>
-<p>A client for <code>api.anthropic.com</code>. <code>model</code> is any Anthropic model id. Omit it to use <code>claude-opus-5-5</code>.</p>
+<p>A client for <code>api.anthropic.com</code>. <code>model</code> is any Anthropic model id. Omit it to use <code>claude-opus-5-6</code>.</p>
 
 <h3 id="anthropic-opts-model-string-apikey-string-aiclient">anthropic(opts?: { model?: string; apiKey?: string }): AIClient</h3>
 <p>The same function as <code>claude()</code>, under another name.</p>
 
-<h3 id="openai-opts-model-string-apikey-string-aiclient">openai(opts?: { model?: string; apiKey?: string }): AIClient</h3>
-<p>A client for <code>api.openai.com</code>. Omit <code>model</code> to use <code>gpt-4o</code>.</p>
+<h3 id="openai-opts-model-string-apikey-string-baseurl-string-aiclient">openai(opts?: { model?: string; apiKey?: string; baseURL?: string }): AIClient</h3>
+<p>A client for <code>api.openai.com</code>. Omit <code>model</code> to use <code>gpt-6.2-sol</code>.</p>
+<p>Set <code>baseURL</code> to use a different server with the same API. It is the address before <code>/chat/completions</code>, such as <code>https://openrouter.ai/api/v1</code> or <code>http://127.0.0.1:11434/v1</code>. With a <code>baseURL</code>, <code>apiKey</code> is optional. If you omit <code>model</code>, the client uses the first model that the server lists.</p>
 
 <h3 id="gemini-opts-model-string-apikey-string-aiclient">gemini(opts?: { model?: string; apiKey?: string }): AIClient</h3>
-<p>A client for <code>generativelanguage.googleapis.com</code>. Omit <code>model</code> to use <code>gemini-2.5-flash</code>.</p>
+<p>A client for <code>generativelanguage.googleapis.com</code>. Omit <code>model</code> to use <code>gemini-3.8-flash</code>.</p>
+
+<h3 id="cli-opts-tool-claude-codex-model-string-aiclient">cli(opts?: { tool?: "claude" | "codex"; model?: string }): AIClient</h3>
+<p>Runs a command-line tool for each request: <code>claude -p</code> (the default) or <code>codex exec</code>. The user must install the tool and sign in to it first. No API key is necessary. The tool runs in an empty folder. Claude Code runs with its tools turned off, and Codex runs in its read-only sandbox. In that sandbox, Codex can read your files but cannot change them.</p>
 
 <h3 id="local-aiclient">local(): AIClient</h3>
 <p>A client for the on-device Apple Intelligence model. It takes no key and no model, and nothing leaves the Mac.</p>
 <div class="note"><p>The local model needs macOS 26, a Mac that can run Apple Intelligence, and Apple Intelligence turned on in System Settings. Otherwise the request rejects with the reason, for example <code>Provider not available: Turn on Apple Intelligence in System Settings.</code> or <code>…The on-device model is still downloading.</code></p></div>
 
+<h2 id="let-the-user-pick-the-source">Let the user pick the source</h2>
+<p>To let the user pick where answers come from, use these two functions together. Quick AI Chat and AI Chats use them.</p>
+<pre><code class="language-javascript"><span class="tok-kw">const</span> opts = <span class="tok-fn">macotron</span>.plugin({
+  title: <span class="tok-str">"Explain"</span>,
+  description: <span class="tok-str">"Explain the clipboard."</span>,
+  options: <span class="tok-fn">macotron</span>.ai.options(),
+});
+<span class="tok-kw">const</span> ai = <span class="tok-fn">macotron</span>.ai.fromOptions(opts);</code></pre>
+
+<h3 id="options-record-lt-string-pluginoption-gt">options(): Record&lt;string, PluginOption&gt;</h3>
+<p>Returns plugin options: a menu of sources, and the key, model, and address fields that each source needs. Settings shows only the fields of the source that the user picks. To add your own options, spread it: <code>{ ...macotron.ai.options(), tone: { … } }</code>.</p>
+
+<h3 id="fromoptions-opts-aiclient-amp-label-string">fromOptions(opts): AIClient &amp; { label: string }</h3>
+<p>Returns a client for the source that the user picked. <code>label</code> names the source and the model, such as <code>Groq · openai/gpt-oss-120b</code>, so that you can show it. Without a choice, the source is the on-device model.</p>
+
 <h2 id="api-keys">API keys</h2>
-<p>Macotron has no global AI key setting. A cloud client uses only the <code>apiKey</code> you pass to its factory. Without one, every request rejects with <code>API key not provided. Set it in your config.</code></p>
+<p>Macotron has no global AI key setting. A cloud client uses only the <code>apiKey</code> you pass to its factory. Without one, requests to a hosted service reject with <code>No API key is set. Add one in Settings → Plugins.</code></p>
 <p>Keep keys out of plugin source. Declare a <code>password</code> option in <code>macotron.plugin()</code>: the user enters the key in Settings, Macotron stores it in the Keychain, and the option value you get back is the key itself. <a href="/docs/api-keychain.html">macotron.keychain</a> also works, and keeps each plugin's keys apart.</p>
 
 <h2 id="the-client">The client</h2>
@@ -193,19 +214,21 @@
   <tbody>
     <tr><td><code>system</code></td><td>none</td><td>The system prompt.</td></tr>
     <tr><td><code>model</code></td><td>The client's model</td><td>Overrides the model for this one request.</td></tr>
-    <tr><td><code>maxTokens</code></td><td><code>4096</code></td><td>The longest reply, in tokens.</td></tr>
+    <tr><td><code>maxTokens</code></td><td>The provider's own limit; <code>16000</code> for Claude</td><td>The longest reply, in tokens.</td></tr>
     <tr><td><code>temperature</code></td><td>provider default</td><td>Sampling temperature. Leave it out for current Claude models, which reject it.</td></tr>
     <tr><td><code>onChunk</code></td><td>none</td><td><code>stream()</code> only. Called with each new piece of text.</td></tr>
   </tbody>
 </table>
-<p>The local model reads only <code>system</code>. It ignores <code>model</code>, <code>maxTokens</code>, and <code>temperature</code>.</p>
+<p>The local model reads only <code>system</code>. It ignores <code>model</code>, <code>maxTokens</code>, and <code>temperature</code>. Command-line tools read only <code>system</code> and <code>model</code>.</p>
 
 <h3 id="chat-promptormessages-string-aichatmessage-opts-promise-lt-string-gt">chat(promptOrMessages: string | AIChatMessage[], opts?): Promise&lt;string&gt;</h3>
-<p>Sends the request and resolves with the full reply text. Cloud requests time out after 120 seconds.</p>
-<p>The promise rejects with a message when the request fails: <code>HTTP 401: …</code> with the provider's error body for a refused request, <code>Network error: …</code> when the network is down, or the key and availability errors above.</p>
+<p>Sends the request and resolves with the full reply text. Cloud requests time out after 300 seconds.</p>
+<p>The promise rejects with a message when the request fails: the provider's own sentence for a refused request, <code>Network error: …</code> when the network is down, or the key and availability errors above.</p>
 
-<h3 id="stream-promptormessages-string-aichatmessage-opts-promise-lt-string-gt">stream(promptOrMessages: string | AIChatMessage[], opts?): Promise&lt;string&gt;</h3>
+<h3 id="stream-promptormessages-string-aichatmessage-opts-promise-lt-string-gt-amp-cancel-void">stream(promptOrMessages: string | AIChatMessage[], opts?): Promise&lt;string&gt; &amp; { cancel(): void }</h3>
 <p>Calls <code>onChunk</code> with each piece of text as it arrives, then resolves with the full reply. Each chunk is only the new text, so append it to what you already have. Errors reject the same way as <code>chat()</code>.</p>
+<p>To stop the model, call <code>cancel()</code> on the returned promise. The promise rejects with <code>Cancelled</code>, and <code>onChunk</code> is not called again. Keep the promise itself: the result of <code>.then()</code> has no <code>cancel()</code>.</p>
+<p>To show a reply in a panel, turn its Markdown into HTML with <a href="/docs/api-markdown.html">macotron.markdown</a>.</p>
 
 <pre><code class="language-javascript"><span class="tok-kw">const</span> ai = <span class="tok-fn">macotron</span>.ai.local();
 <span class="tok-kw">let</span> text = <span class="tok-str">""</span>;
@@ -225,7 +248,8 @@
 <ul>
   <li><a href="/docs/api-keychain.html">macotron.keychain</a> to store API keys.</li>
   <li><a href="/docs/api-http.html">macotron.http</a> for other web APIs.</li>
-  <li>The <code>ai-chat.js</code> plugin, a streaming chat panel that switches between Claude, Gemini, and the local model.</li>
+  <li><a href="/docs/api-markdown.html">macotron.markdown</a> to show a reply in a panel.</li>
+  <li>The <code>quick-ai-chat.js</code> and <code>ai-chats.js</code> plugins.</li>
 </ul>
 </article>
   </main>
