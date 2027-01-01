@@ -188,7 +188,7 @@ public struct LauncherView: View {
                         .frame(height: 24)
                 }
                 .padding(.horizontal, 16)
-                .frame(height: LauncherPlacement.searchBarHeight(showingList: !queryIsEmpty || !results.isEmpty))
+                .frame(height: LauncherPlacement.searchHeight)
                 .layoutPriority(1)
 
                 if !queryIsEmpty || !results.isEmpty {

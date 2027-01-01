@@ -1,4 +1,5 @@
-import CoreGraphics
+import AppKit
+import SwiftUI
 import Testing
 @testable import MacotronUI
 
@@ -84,8 +85,6 @@ struct LauncherPlacementTests {
         )
         #expect(empty == 48)
         #expect(empty == LauncherPlacement.minHeight)
-        #expect(LauncherPlacement.searchBarHeight(showingList: false) == empty)
-        #expect(LauncherPlacement.searchBarHeight(showingList: true) == LauncherPlacement.searchHeight)
 
         let one = LauncherPlacement.panelHeight(
             resultCount: 1, queryEmpty: false, argumentCount: nil,
@@ -102,6 +101,43 @@ struct LauncherPlacementTests {
             textScale: 1, visible: visible
         )
         #expect(abs(many - LauncherPlacement.maxHeight(in: visible)) < 0.5)
+    }
+
+    @Test("the search field stays put when results appear")
+    @MainActor
+    func searchFieldStaysPut() throws {
+        let session = LauncherSession()
+        let size = LauncherFrame()
+        size.size = CGSize(width: 750, height: LauncherPlacement.minHeight)
+        let row = SearchResult(id: "a", title: "test", subtitle: "", type: .app)
+        let host = NSHostingView(rootView: LauncherView(
+            session: session, windowFrame: size, onSearch: { $0.isEmpty ? [] : [row] },
+            onHeightChange: { size.size.height = $0 }
+        ))
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 750, height: 500), styleMask: .borderless, backing: .buffered, defer: false
+        )
+        window.contentView = host
+        func field(in view: NSView) -> NSTextField? {
+            if let field = view as? NSTextField, field.isEditable { return field }
+            return view.subviews.lazy.compactMap(field(in:)).first
+        }
+        // Distance from the top of the launcher, wherever it sits in the host.
+        func settle() throws -> CGRect {
+            for _ in 0..<10 {
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+                host.layoutSubtreeIfNeeded()
+            }
+            let found = try #require(field(in: host))
+            var rect = found.convert(found.bounds, to: host)
+            rect.origin.y -= (host.bounds.height - size.size.height) / 2
+            return rect
+        }
+        let idle = try settle()
+        session.query = "test"
+        let typed = try settle()
+        #expect(size.size.height > LauncherPlacement.minHeight)
+        #expect(typed == idle)
     }
 
     /// Ground truth measured from the live scroll view's document height at

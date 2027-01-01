@@ -21,18 +21,13 @@ enum LauncherPlacement {
     /// window height is exact rather than a guess at SwiftUI's own layout.
     /// Predicting it from font metrics is what left the list scrolling by a few
     /// points no matter how the row estimate was tuned.
-    static let searchHeight: CGFloat = 52
+    /// The idle bar is this row alone, so the field stays put when results appear.
+    static let searchHeight: CGFloat = minHeight
     static let dividerHeight: CGFloat = 1
     /// `VStack(spacing:)` between result rows.
     static let rowSpacing: CGFloat = 1
     /// Vertical padding around the results list, inside the scroll view.
     static let listPadding: CGFloat = 8
-
-    /// Search row: idle bar is `minHeight`; with a list it stays `searchHeight`
-    /// so the results formula does not change.
-    static func searchBarHeight(showingList: Bool) -> CGFloat {
-        showingList ? searchHeight : minHeight
-    }
 
     /// Visible frame of the display under the mouse, then main, then first.
     static func currentVisible() -> CGRect {
