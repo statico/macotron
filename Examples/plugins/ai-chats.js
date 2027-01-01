@@ -218,8 +218,15 @@ const actions = {
     },
 };
 
+let isOpen = false;
+macotron.on("panel:closed", (event) => {
+    if (event && event.id === PANEL) isOpen = false;
+});
+
 macotron.command("AI Chat", "Start or continue a chat with an AI model", () => {
-    if (macotron.panel.focus(PANEL)) return;
+    // The panel floats above other windows, so an open one is always in view.
+    if (isOpen) return macotron.panel.close(PANEL);
+    isOpen = true;
     macotron.panel.open({ id: PANEL, title: "AI Chat", width: 860, height: 620, html: PAGE });
     // Replies go on while the panel is closed, and are there when it opens again.
     macotron.panel.onMessage(PANEL, (data) => {

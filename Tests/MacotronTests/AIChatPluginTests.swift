@@ -165,6 +165,15 @@ struct AIChatPluginTests {
         #expect(js(engine, thread) == "one,<p>1</p>|false|null")
     }
 
+    @Test("the command closes the panel when it is open")
+    func commandToggles() throws {
+        let engine = try load("ai-chats.js")
+        js(engine, "openPanel();")
+        #expect(js(engine, "opened.join() + '|' + open") == "closed|null")
+        js(engine, "openPanel();")
+        #expect(js(engine, "open") == "ai-chats")
+    }
+
     @Test("a reply lands in its own chat, and not in a deleted one")
     func chatsKeepRepliesApart() throws {
         let engine = try load("ai-chats.js")
