@@ -239,7 +239,7 @@ const CARDS = [
     ["Window Switcher", "Hold Option and press Tab."],
   ]],
   ["More plugins", [
-    ["AI Chats", "Saved chats with any AI model, on your Mac or hosted."],
+    ["AI Chat", "Saved chats with any AI model, on your Mac or hosted."],
     ["Appearance", "Toggle system light and dark mode."],
     ["Audio", "Cycle the default output device."],
     ["Batch Rename", "Prefix today's Downloads with the date."],

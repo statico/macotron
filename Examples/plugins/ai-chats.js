@@ -1,7 +1,7 @@
 // @macotron needs 1.10.0
 // APIs: ai.options, ai.fromOptions, markdown.html, panel, localStorage, settings.open, url.open
 const opts = macotron.plugin({
-    title: "AI Chats",
+    title: "AI Chat",
     description: "Chat with an AI model and keep your chats.",
     help: "Turn on each source you want to use. Then pick one above the message box.",
     options: macotron.ai.options(),
@@ -25,7 +25,7 @@ function load() {
     try {
         saved = JSON.parse(localStorage.getItem(STORE) || "null");
     } catch (err) {
-        console.error("AI Chats: the saved chats cannot be read, and the next save replaces them.", err);
+        console.error("AI Chat: the saved chats cannot be read, and the next save replaces them.", err);
     }
     const list = saved && Array.isArray(saved.chats) ? saved.chats : [];
     const chats = list.filter((c) => c && c.id && Array.isArray(c.messages) && c.messages.length);
@@ -130,7 +130,7 @@ async function nameChat(chat) {
         title = await sourceOf(chat).chat("Give this conversation a title of two to six words. Reply with the title only.\n\n<conversation>\n" + start + "\n</conversation>");
     } catch (err) {
         // The first words will do. The chat itself worked.
-        console.warn("AI Chats: no title:", err);
+        console.warn("AI Chat: no title:", err);
     }
     title = (title.trim().split("\n")[0] || "").replace(/^(title:|[#*"'“\s])+|["'”*.\s]+$/gi, "").slice(0, 60);
     if (title && !chat.renamed) chat.title = title;
@@ -218,9 +218,9 @@ const actions = {
     },
 };
 
-macotron.command("AI Chats", "Start or continue a chat with an AI model", () => {
+macotron.command("AI Chat", "Start or continue a chat with an AI model", () => {
     if (macotron.panel.focus(PANEL)) return;
-    macotron.panel.open({ id: PANEL, title: "AI Chats", width: 860, height: 620, html: PAGE });
+    macotron.panel.open({ id: PANEL, title: "AI Chat", width: 860, height: 620, html: PAGE });
     // Replies go on while the panel is closed, and are there when it opens again.
     macotron.panel.onMessage(PANEL, (data) => {
         if (data && Object.hasOwn(actions, data.type)) actions[data.type](data);

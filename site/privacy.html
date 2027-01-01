@@ -100,7 +100,7 @@
   <li><strong>Plugin approvals.</strong> The ledger of approved plugin hashes is in the Keychain.</li>
   <li><strong>Clipboard history.</strong> When the Clipboard History plugin is on, history is kept in memory only, and is gone when Macotron quits.</li>
   <li><strong>The file index.</strong> File Search uses an index of file and folder names that Macotron keeps in memory.</li>
-  <li><strong>Plugin data.</strong> Plugin <code>localStorage</code> is a JSON file in your workdir. The chats that AI Chats saves are stored there. Quick AI Chat saves nothing.</li>
+  <li><strong>Plugin data.</strong> Plugin <code>localStorage</code> is a JSON file in your workdir. The chats that AI Chat saves are stored there. Quick AI Chat saves nothing.</li>
   <li><strong>Logs.</strong> Macotron writes to the macOS unified log on your Mac.</li>
   <li><strong>Personal data you give plugins access to.</strong> Calendars, contacts, reminders, the screen, and other data that macOS permissions protect are read on your Mac by the plugins you turn on.</li>
   <li><strong>Plugin review.</strong> The scan that reviews plugin code before you approve it uses Apple’s on-device model and static checks. The code does not leave your Mac.</li>
@@ -116,7 +116,7 @@
   <li><strong>Other hosted services and servers.</strong> A plugin can use any service with an OpenAI-compatible API. The plugin sends the prompt to that service’s address with your key for it. If the server runs on your Mac, such as Ollama or LM Studio, the prompt goes to that server.</li>
   <li><strong>Command-line tools.</strong> A plugin can run Claude Code or Codex if you have installed it. The tool sends the prompt to its own provider, with the account you signed in to the tool with.</li>
 </ul>
-<p>The built-in Quick AI Chat and AI Chats plugins use the on-device model by default. In their settings you can turn on other sources, and pick one in the chat: Claude Code, Codex, Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, xAI, Mistral, DeepSeek, Cerebras, Together AI, Fireworks, Moonshot, Z.ai, Ollama, LM Studio, or a server address that you enter. Each message then goes to that source with the earlier messages of the same chat. AI Chats also sends the start of each new chat one more time, to get a title for it. The Screen Summary example sends the part of the screen you select to Claude. Translate Selected Text uses the on-device model only.</p>
+<p>The built-in Quick AI Chat and AI Chat plugins use the on-device model by default. In their settings you can turn on other sources, and pick one in the chat: Claude Code, Codex, Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, xAI, Mistral, DeepSeek, Cerebras, Together AI, Fireworks, Moonshot, Z.ai, Ollama, LM Studio, or a server address that you enter. Each message then goes to that source with the earlier messages of the same chat. AI Chat also sends the start of each new chat one more time, to get a title for it. The Screen Summary example sends the part of the screen you select to Claude. Translate Selected Text uses the on-device model only.</p>
 
 <h3>Built-in plugins</h3>
 <p>These built-in plugins make requests to other services when you turn them on:</p>
