@@ -36,7 +36,7 @@ public final class AIModule: NativeModule {
             return AIModule.client(ctx, "gemini", argc, argv)
         }
 
-        // macotron.ai.cli({ tool: "claude" | "codex", model? }): a command-line
+        // macotron.ai.cli({ tool: "claude" | "codex", model?, web? }): a command-line
         // tool the user has installed and signed in to.
         JSBridge.fn(ctx, aiObj, "cli", 1) { ctx, _, argc, argv in
             guard let ctx else { return QJS_Undefined() }
@@ -72,7 +72,8 @@ public final class AIModule: NativeModule {
         providerName: String,
         apiKey: String?,
         model: String?,
-        baseURL: String?
+        baseURL: String?,
+        web: Bool = false
     ) -> JSValue {
         let clientObj = JS_NewObject(ctx)
 
@@ -86,6 +87,7 @@ public final class AIModule: NativeModule {
         if let baseURL {
             JS_SetPropertyStr(ctx, clientObj, "_baseURL", JSBridge.newString(ctx, baseURL))
         }
+        if web { JS_SetPropertyStr(ctx, clientObj, "_web", JSBridge.newBool(ctx, true)) }
 
         JSBridge.fn(ctx, clientObj, "chat", 2) { ctx, thisVal, argc, argv -> JSValue in
             guard let ctx, let argv, argc >= 1 else { return QJS_Undefined() }
@@ -247,7 +249,7 @@ public final class AIModule: NativeModule {
         }
     }
 
-    /// A client object from an optional `{ apiKey, model, baseURL }` argument.
+    /// A client object from an optional `{ apiKey, model, baseURL, web }` argument.
     /// These come straight from Settings fields: trim what a paste drags in, and
     /// read a blank key or model as not set. A blank base URL stays blank, so
     /// that it fails rather than sends someone else's key to OpenAI.
@@ -257,6 +259,7 @@ public final class AIModule: NativeModule {
         var apiKey: String?
         var model: String?
         var baseURL: String?
+        var web = false
         if let argv, argc >= 1, JS_IsObject(argv[0]) {
             func field(_ key: String) -> String? {
                 JSBridge.string(ctx, argv[0], key)?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -264,8 +267,9 @@ public final class AIModule: NativeModule {
             apiKey = field("apiKey").flatMap { $0.isEmpty ? nil : $0 }
             model = field("model").flatMap { $0.isEmpty ? nil : $0 }
             baseURL = field("baseURL")
+            web = JSBridge.bool(ctx, argv[0], "web") ?? false
         }
-        return createClientObject(ctx: ctx, providerName: name, apiKey: apiKey, model: model, baseURL: baseURL)
+        return createClientObject(ctx: ctx, providerName: name, apiKey: apiKey, model: model, baseURL: baseURL, web: web)
     }
 
     /// The provider stamped on the client object plus the per-request options
@@ -278,7 +282,8 @@ public final class AIModule: NativeModule {
         let apiKey = JSBridge.string(ctx, thisVal, "_apiKey")
         let storedModel = JSBridge.string(ctx, thisVal, "_model")
         let baseURL = JSBridge.string(ctx, thisVal, "_baseURL")
-        guard let provider = provider(name, apiKey: apiKey, model: storedModel, baseURL: baseURL) else { return nil }
+        let web = JSBridge.bool(ctx, thisVal, "_web") ?? false
+        guard let provider = provider(name, apiKey: apiKey, model: storedModel, baseURL: baseURL, web: web) else { return nil }
 
         var model = storedModel
         var maxTokens: Int?
@@ -328,14 +333,14 @@ public final class AIModule: NativeModule {
         return try AIChatMessages.normalize(messages)
     }
 
-    private static func provider(_ name: String, apiKey: String?, model: String?, baseURL: String?) -> AIProvider? {
+    private static func provider(_ name: String, apiKey: String?, model: String?, baseURL: String?, web: Bool) -> AIProvider? {
         switch name {
         case "claude": return ClaudeProvider(apiKey: apiKey, model: model)
         case "openai": return OpenAIProvider(apiKey: apiKey, model: model, baseURL: baseURL)
         case "gemini": return GeminiProvider(apiKey: apiKey, model: model)
         case "local": return LocalProvider()
-        case "cli-claude": return CLIProvider(tool: .claude, model: model)
-        case "cli-codex": return CLIProvider(tool: .codex, model: model)
+        case "cli-claude": return CLIProvider(tool: .claude, model: model, web: web)
+        case "cli-codex": return CLIProvider(tool: .codex, model: model, web: web)
         default: return nil
         }
     }

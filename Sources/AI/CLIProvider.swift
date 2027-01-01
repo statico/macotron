@@ -16,10 +16,13 @@ public final class CLIProvider: AIProvider, @unchecked Sendable {
     public let providerName = "cli"
     private let tool: Tool
     private let model: String?
+    private let web: Bool
 
-    public init(tool: Tool, model: String? = nil) {
+    /// `web` lets the tool search the web and read pages while it answers.
+    public init(tool: Tool, model: String? = nil, web: Bool = false) {
         self.tool = tool
         self.model = model
+        self.web = web
     }
 
     public func chat(messages: [AIChatMessage], options: AIRequestOptions) async throws -> String {
@@ -45,7 +48,7 @@ public final class CLIProvider: AIProvider, @unchecked Sendable {
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: path)
-        process.arguments = Self.arguments(tool, model: options.model ?? model, system: options.systemPrompt)
+        process.arguments = Self.arguments(tool, model: options.model ?? model, system: options.systemPrompt, web: web)
         process.currentDirectoryURL = cwd
         // A GUI app gets a bare PATH, and an npm-installed tool starts with
         // `#!/usr/bin/env node`, which normally sits beside it.
@@ -105,6 +108,7 @@ public final class CLIProvider: AIProvider, @unchecked Sendable {
         }
 
         var full = ""
+        var newParagraph = false
         var buffer = Data()
         // Cancelling the task ends the loop, and the defer above ends the tool.
         for await data in output {
@@ -113,9 +117,13 @@ public final class CLIProvider: AIProvider, @unchecked Sendable {
                 let line = Data(buffer[buffer.startIndex..<newline])
                 buffer = Data(buffer[buffer.index(after: newline)...])
                 switch Self.event(tool, line) {
+                case .message:
+                    newParagraph = !full.isEmpty
                 case .text(let text):
-                    full += text
-                    onChunk(text)
+                    let chunk = newParagraph ? "\n\n" + text : text
+                    newParagraph = false
+                    full += chunk
+                    onChunk(chunk)
                 case .done(let reply):
                     // Nothing streamed, but the closing event carries the reply.
                     if full.isEmpty, let reply, !reply.isEmpty {
@@ -152,20 +160,26 @@ public final class CLIProvider: AIProvider, @unchecked Sendable {
 
     // MARK: - Talking to the tools
 
-    /// Text in, text out: no tools, no project or user rules, nothing saved to
-    /// the tool's own history.
-    static func arguments(_ tool: Tool, model: String?, system: String?) -> [String] {
+    /// Text in, text out: no tools but the web ones, no project or user rules,
+    /// nothing saved to the tool's own history.
+    static func arguments(_ tool: Tool, model: String?, system: String?, web: Bool) -> [String] {
         let modelArgs = model.map { ["--model", $0] } ?? []
         switch tool {
         case .claude:
             return ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-                    "--no-session-persistence", "--safe-mode", "--strict-mcp-config", "--tools", "",
-                    // With no tools at all, `@/some/path` in a message still pulls that file in.
+                    "--no-session-persistence", "--safe-mode", "--strict-mcp-config",
+                    "--tools", web ? "WebSearch,WebFetch" : "",
+                    // Without the Read tool, `@/some/path` in a message still pulls that file in.
                     "--settings", #"{"permissions":{"deny":["Read"]}}"#]
+                // Nobody is there to approve a call, so these two are approved up front.
+                + (web ? ["--allowedTools", "WebSearch,WebFetch"] : [])
                 + (system.map { ["--system-prompt", $0] } ?? []) + modelArgs
         case .codex:
             return ["exec", "--json", "--skip-git-repo-check", "--ephemeral", "--ignore-rules",
-                    "--sandbox", "read-only"] + modelArgs + ["-"]
+                    "--sandbox", "read-only",
+                    // Cached pages, not live ones: Codex can read the user's files, and a
+                    // live page could trick it into putting them in an address it opens.
+                    "-c", web ? #"web_search="cached""# : #"web_search="disabled""#] + modelArgs + ["-"]
         }
     }
 
@@ -184,6 +198,8 @@ public final class CLIProvider: AIProvider, @unchecked Sendable {
     }
 
     enum Event: Equatable {
+        /// The tool starts to write again, such as after a web search.
+        case message
         case text(String)
         case done(String?)
         case failed(String)
@@ -195,7 +211,9 @@ public final class CLIProvider: AIProvider, @unchecked Sendable {
               let type = json["type"] as? String else { return nil }
         switch (tool, type) {
         case (.claude, "stream_event"):
-            let delta = (json["event"] as? [String: Any])?["delta"] as? [String: Any]
+            let event = json["event"] as? [String: Any]
+            if event?["type"] as? String == "message_start" { return .message }
+            let delta = event?["delta"] as? [String: Any]
             if delta?["stop_reason"] as? String == "refusal" {
                 return .failed(AIProviderError.refused.localizedDescription)
             }

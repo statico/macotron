@@ -25,7 +25,7 @@ macotron.ai.claude({ model?, apiKey? })
 macotron.ai.anthropic({ model?, apiKey? })  // same as claude
 macotron.ai.openai({ model?, apiKey?, baseURL? })  // baseURL: any OpenAI-compatible server
 macotron.ai.gemini({ model?, apiKey? })
-macotron.ai.cli({ tool?: "claude"|"codex", model? })  // the user's own install
+macotron.ai.cli({ tool?: "claude"|"codex", model?, web? })  // the user's own install
 macotron.ai.local()
 
 macotron.ai.options()          // settings that let the user turn sources on

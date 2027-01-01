@@ -522,8 +522,11 @@ declare const macotron: {
          * Claude Code gets no tools. Codex has no switch for that, so it runs in
          * its read-only sandbox, where it can still read files. It sends its
          * reply in one piece.
+         *
+         * `web: true` lets the tool search the web and read pages to answer.
+         * Claude Code reads live pages, Codex reads stored copies. Off unless set.
          */
-        cli(opts?: { tool?: "claude" | "codex"; model?: string }): AIClient;
+        cli(opts?: { tool?: "claude" | "codex"; model?: string; web?: boolean }): AIClient;
         local(): AIClient;
         /**
          * Plugin options that let the user turn on the sources answers can come

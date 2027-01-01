@@ -96,6 +96,10 @@ if (macotron.ai) {
                 type: "string", label: name + " model", showIf: showIf,
                 placeholder: s.model || (s.tool ? "The tool's own default" : "The first one the server lists"),
             };
+            if (s.tool) options[s.id + "Web"] = {
+                type: "boolean", label: name + " web access", default: true, showIf: showIf,
+                help: "Search the web and read pages to answer.",
+            };
         });
         return options;
     };
@@ -110,7 +114,7 @@ if (macotron.ai) {
             var apiKey = opts[s.id + "Key"];
             var client;
             if (s.id === "local") client = macotron.ai.local();
-            else if (s.tool) client = macotron.ai.cli({ tool: s.tool, model: model });
+            else if (s.tool) client = macotron.ai.cli({ tool: s.tool, model: model, web: opts[s.id + "Web"] === true });
             else if (s.id === "anthropic") client = macotron.ai.claude({ apiKey: apiKey, model: model });
             else if (s.id === "gemini") client = macotron.ai.gemini({ apiKey: apiKey, model: model });
             // Without this a hosted service answers with its own, vaguer, 401.

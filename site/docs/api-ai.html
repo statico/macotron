@@ -179,8 +179,9 @@
 <h3 id="gemini-opts-model-string-apikey-string-aiclient">gemini(opts?: { model?: string; apiKey?: string }): AIClient</h3>
 <p>A client for <code>generativelanguage.googleapis.com</code>. Omit <code>model</code> to use <code>gemini-3.8-flash</code>.</p>
 
-<h3 id="cli-opts-tool-claude-codex-model-string-aiclient">cli(opts?: { tool?: "claude" | "codex"; model?: string }): AIClient</h3>
+<h3 id="cli-opts-tool-claude-codex-model-string-web-boolean-aiclient">cli(opts?: { tool?: "claude" | "codex"; model?: string; web?: boolean }): AIClient</h3>
 <p>Runs a command-line tool for each request: <code>claude -p</code> (the default) or <code>codex exec</code>. The user must install the tool and sign in to it first. No API key is necessary. The tool runs in an empty folder. Claude Code runs with its tools turned off, and Codex runs in its read-only sandbox. In that sandbox, Codex can read your files but cannot change them.</p>
+<p>Set <code>web</code> to <code>true</code> to let the tool search the web and read pages while it answers. Claude Code then gets two tools, <code>WebSearch</code> and <code>WebFetch</code>, and reads live pages. Codex searches and reads copies of pages that OpenAI stores. The default is <code>false</code>.</p>
 
 <h3 id="local-aiclient">local(): AIClient</h3>
 <p>A client for the on-device Apple Intelligence model. It takes no key and no model, and nothing leaves the Mac.</p>

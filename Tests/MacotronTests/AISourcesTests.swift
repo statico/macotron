@@ -40,6 +40,7 @@ struct CLIProviderTests {
         #expect(event(.claude, #"{"type":"system","subtype":"init"}"#) == nil)
         #expect(event(.claude, #"{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hi"}}}"#) == .text("Hi"))
         #expect(event(.claude, #"{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"hm"}}}"#) == nil)
+        #expect(event(.claude, #"{"type":"stream_event","event":{"type":"message_start","message":{}}}"#) == .message)
         #expect(event(.claude, #"{"type":"result","is_error":false,"result":"Hi"}"#) == .done("Hi"))
         #expect(event(.claude, #"{"type":"result","is_error":true,"result":"Not logged in"}"#) == .failed("Not logged in"))
         #expect(event(.claude, "not json") == nil)
@@ -205,9 +206,26 @@ struct AISourcesTests {
 
     @Test("a message cannot make Claude Code read a file")
     func claudeReadsNothing() throws {
-        let arguments = CLIProvider.arguments(.claude, model: nil, system: nil)
-        let settings = try #require(arguments.firstIndex(of: "--settings"))
-        #expect(arguments[settings + 1] == #"{"permissions":{"deny":["Read"]}}"#)
+        for web in [false, true] {
+            let arguments = CLIProvider.arguments(.claude, model: nil, system: nil, web: web)
+            let settings = try #require(arguments.firstIndex(of: "--settings"))
+            #expect(arguments[settings + 1] == #"{"permissions":{"deny":["Read"]}}"#)
+            let tools = try #require(arguments.firstIndex(of: "--tools"))
+            #expect(arguments[tools + 1] == (web ? "WebSearch,WebFetch" : ""))
+        }
+    }
+
+    @Test("web access is on by default in Settings, and off for a plugin that does not ask")
+    func webAccess() throws {
+        let engine = try engine()
+        #expect(read(engine, """
+            const d = macotron.ai.options();
+            const web = (o) => macotron.ai.fromOptions(o).map(c => c.id + ":" + !!c._web).join();
+            [d.claudeCodeWeb.default, d.codexWeb.default, "groqWeb" in d,
+             web({ claudeCode: true, claudeCodeWeb: true, codex: true, codexWeb: false }),
+             !!macotron.ai.cli()._web].join("|")
+            """) == "true|true|false|claudeCode:true,codex:false|false")
+        #expect(CLIProvider.arguments(.codex, model: nil, system: nil, web: false).contains(#"web_search="disabled""#))
     }
 
     @Test("an error inside the stream rejects with its message")
