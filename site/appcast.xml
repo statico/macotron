@@ -9,6 +9,15 @@
         <language>en</language>
         <!-- newest first -->
         <item>
+            <title>1.0.19</title>
+            <sparkle:version>1.0.19</sparkle:version>
+            <sparkle:shortVersionString>1.0.19</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <pubDate>Fri, 01 Jan 2027 20:36:27 +0000</pubDate>
+            <description><![CDATA[<ul><li>Quick AI Chat and AI Chats replace the AI Chat Window demo</li><li>Battery Meter: optional compact mode for a narrower menu bar item</li><li>AI chats: several sources at once, picked in the chat</li><li>Test that each AI source reports its id</li><li>AI chats: call the menu item that opens the plugin's settings Settings…</li><li>Launcher: keep the search field still when results appear</li><li>AI Chats: close the panel when Settings opens</li><li>Rename AI Chats to AI Chat</li><li>Claude Code and Codex can search the web in the chat plugins</li><li>AI Chat: the command closes the panel when it is open</li><li>Name the on-device source Apple Intelligence</li><li>AI Chat: Delete works on a second click without moving the mouse</li></ul>]]></description>
+            <enclosure url="https://github.com/statico/macotron/releases/download/v1.0.19/Macotron-1.0.19.dmg" type="application/octet-stream" sparkle:edSignature="KAeMOLz78sD5eXstJLIrzhbYk9ZT7XTemnvguKXFUHHDh7O3/mE+sdNMwXC+0NnrxGMdnyKrE+QMYn5sicsMAQ==" length="10672571" />
+        </item>
+        <item>
             <title>1.0.18</title>
             <sparkle:version>1.0.18</sparkle:version>
             <sparkle:shortVersionString>1.0.18</sparkle:shortVersionString>
