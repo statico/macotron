@@ -230,7 +230,7 @@ window.__macotronReceive = (data) => {
   source = data.source;
   // Once: the list cannot change while the page is open, but its menu may be.
   if (!$("source").length) {
-    $("source").append(...data.sources.map((s) => new Option(s.label, s.id)), document.createElement("hr"), new Option("Set Up Sources…", ""));
+    $("source").append(...data.sources.map((s) => new Option(s.label, s.id)), document.createElement("hr"), new Option("Settings…", ""));
   }
   if ($("source").value !== source) $("source").value = source;
   document.body.classList.toggle("empty", !data.messages.length);
@@ -273,7 +273,7 @@ document.onkeydown = (e) => {
 };
 $("source").onchange = (e) => {
   post(e.target.value ? { type: "source", id: e.target.value } : { type: "settings" });
-  // "Set Up Sources…" is not a source, so go back to the one in use.
+  // "Settings…" is not a source, so go back to the one in use.
   if (!e.target.value) e.target.value = source;
   input.focus();
 };
