@@ -28,6 +28,7 @@ struct AIChatPluginTests {
       panel: {
         focus: id => open === id,
         open: o => { open = o.id; globalThis.pageHTML = o.html; },
+        close: id => { if (open === id) { opened.push("closed"); close(); } },
         onMessage: (id, f) => { page = f; },
         postMessage: (id, m) => { posts.push(JSON.parse(JSON.stringify(m))); },
       },
@@ -153,6 +154,15 @@ struct AIChatPluginTests {
         js(engine, "page({ type: 'rename', id: last().activeId, title: 'Mine' }); model.end('ok');")
         js(engine, "titles[1].ok('Theirs');")
         #expect(js(engine, "last().chats.find(c => c.id === last().activeId).title + titles.length") == "Mine2")
+    }
+
+    @Test("Settings… closes the panel first, and the reply goes on")
+    func settingsClosesPanel() throws {
+        let engine = try load("ai-chats.js")
+        js(engine, "page({ type: 'send', text: 'one' }); page({ type: 'settings' });")
+        #expect(js(engine, "opened.join()") == "closed,settings")
+        js(engine, "model.end('1'); openPanel();")
+        #expect(js(engine, thread) == "one,<p>1</p>|false|null")
     }
 
     @Test("a reply lands in its own chat, and not in a deleted one")

@@ -208,7 +208,11 @@ const actions = {
         save();
         show(!state.activeId);
     },
-    settings: () => macotron.settings.open(),
+    // The panel would cover the Settings window.
+    settings: () => {
+        macotron.panel.close(PANEL);
+        macotron.settings.open();
+    },
     link: (data) => {
         if (/^(https?|mailto):/i.test(data.url)) macotron.url.open(data.url);
     },
