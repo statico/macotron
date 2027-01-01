@@ -6,7 +6,7 @@
 <p class="lede">Built-in plugins answer quick questions, keep longer chats, translate the text you selected, and describe a part of the screen. They use the on-device Apple Intelligence model, or a different source that you set up.</p>
 
 <h2>Quick AI Chat</h2>
-<p><b>Quick AI Chat</b> (<code>quick-ai-chat.js</code>) adds the launcher command <b>Quick AI Chat</b>. It opens a small panel in the center of the screen. Type a question and press Return. You can ask more questions in the same panel. Nothing is saved: when you close the panel, the chat is gone.</p>
+<p><b>Quick AI Chat</b> (<code>quick-ai-chat.js</code>) adds the launcher command <b>Quick AI Chat</b>. It opens a small panel in the center of the screen. Type a question and press Return. You can ask more questions in the same panel. The chat is not saved: when you close the panel, it is gone.</p>
 <p>To stop a reply, press Escape. To close the panel, press Escape again.</p>
 
 <h2>AI Chats</h2>
@@ -19,7 +19,8 @@
 <p>If you close the window during a reply, the reply continues. It is there when you open the window again. AI Chats replaced AI Chat Window, and keeps its chats and API keys.</p>
 
 <h2>Where answers come from</h2>
-<p>Each of the two plugins has its own settings, in Settings → Plugins. <b>Answers come from</b> picks the source. The panel shows the source in grey below the message box. Click it to open the settings.</p>
+<p>Each of the two plugins has its own settings, in Settings → Plugins. Turn on each source that you want to use. Its key and model fields show below it. At first, only the on-device model is on.</p>
+<p>The chat shows the source in grey above the message box. Click it to pick a different one. To change the list, pick <b>Set Up Sources…</b> there. Your next message goes to the new source with the earlier messages of the chat. In AI Chats, each chat keeps its own source, and a new chat starts with the one you picked last.</p>
 <table>
   <thead><tr><th>Source</th><th>Needs</th></tr></thead>
   <tbody>
@@ -30,7 +31,7 @@
     <tr><td>Other OpenAI-compatible server</td><td>The server's base URL, and a key if the server asks for one.</td></tr>
   </tbody>
 </table>
-<p>The <b>Model</b> field is optional. When it is empty, the plugin uses the model in the grey hint.</p>
+<p>The model field is optional. When it is empty, the plugin uses the model in the grey hint.</p>
 <p>When the source cannot answer, the panel shows why, with the buttons <b>Try Again</b> and <b>Open Settings</b>.</p>
 
 <h2>Translate Selected Text</h2>

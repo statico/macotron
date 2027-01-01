@@ -28,8 +28,8 @@ macotron.ai.gemini({ model?, apiKey? })
 macotron.ai.cli({ tool?: "claude"|"codex", model? })  // the user's own install
 macotron.ai.local()
 
-macotron.ai.options()          // settings that let the user pick a source
-macotron.ai.fromOptions(opts)  // the client for that choice, with a .label
+macotron.ai.options()          // settings that let the user turn sources on
+macotron.ai.fromOptions(opts)  // a client per source that is on, each with .id and .label
 
 // string or [{ role: "user"|"assistant", content }]
 await ai.chat(promptOrMessages, { system?, model?, maxTokens?, temperature? })

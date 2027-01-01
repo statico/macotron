@@ -1,13 +1,17 @@
 // @macotron needs 1.10.0
-// APIs: ai.options, ai.fromOptions, markdown.html, panel, settings.open, url.open
+// APIs: ai.options, ai.fromOptions, markdown.html, panel, localStorage, settings.open, url.open
 const opts = macotron.plugin({
     title: "Quick AI Chat",
-    description: "Ask a question in a small panel. Nothing is saved.",
+    description: "Ask a question in a small panel. Chats are not saved.",
+    help: "Turn on each source you want to use. Then pick one above the message box.",
     options: macotron.ai.options(),
 });
 
-const ai = macotron.ai.fromOptions(opts);
+const sources = macotron.ai.fromOptions(opts);
 const PANEL = "quick-ai-chat";
+// The source you picked last. Nothing else is saved.
+const STORE = "macotron.quick-ai-chat.source";
+let ai = sources.find((s) => s.id === localStorage.getItem(STORE)) || sources[0];
 const SYSTEM = "You answer quick questions in a small panel. Be brief and direct. Use Markdown when it helps.";
 
 let messages = [];
@@ -26,7 +30,8 @@ function view(message) {
 // `jump` scrolls to the end even if the reader has scrolled up.
 function show(jump) {
     macotron.panel.postMessage(PANEL, {
-        type: "show", jump: !!jump, source: ai.label, messages: messages.map(view), busy: !!run, problem,
+        type: "show", jump: !!jump, messages: messages.map(view), busy: !!run, problem,
+        source: ai.id, sources: sources.map((s) => ({ id: s.id, label: s.label })),
     });
 }
 
@@ -79,7 +84,7 @@ macotron.on("panel:closed", (event) => {
     if (job && job.stream) job.stream.cancel();
 });
 
-macotron.command("Quick AI Chat", "Ask anything and get an answer", () => {
+macotron.command("Quick AI Chat", "Ask an AI model a question", () => {
     if (macotron.panel.focus(PANEL)) return;
     macotron.panel.open({
         id: PANEL,
@@ -94,6 +99,12 @@ macotron.command("Quick AI Chat", "Ask anything and get an answer", () => {
         if (data.type === "stop") stop();
         if (data.type === "settings") macotron.settings.open();
         if (data.type === "link" && /^(https?|mailto):/i.test(data.url)) macotron.url.open(data.url);
+        // A reply on its way still comes from the source it started with.
+        const picked = data.type === "source" && sources.find((s) => s.id === data.id);
+        if (picked) {
+            ai = picked;
+            localStorage.setItem(STORE, ai.id);
+        }
         if (run) return;
         const text = String(data.text || "").trim();
         if (data.type === "send" && text) {
@@ -109,7 +120,7 @@ macotron.command("Quick AI Chat", "Ask anything and get an answer", () => {
 });
 
 const PAGE = `<style>
-body { gap: 8px; padding: 12px 16px; }
+body { gap: 4px; padding: 12px 16px; }
 /* Before the first question the input has the panel to itself. */
 body.empty { justify-content: center; }
 body.empty #log { display: none; }
@@ -155,24 +166,26 @@ body.empty #input { font-size: 17px; }
   background: light-dark(rgba(255,255,255,0.7), rgba(44,44,46,0.6));
 }
 #composer:focus-within { border-color: light-dark(rgba(0,0,0,0.28), rgba(255,255,255,0.34)); }
-#input { flex: 1; min-width: 0; max-height: 160px; padding: 3px 0; border: 0; background: none; box-shadow: none; resize: none; font-size: 14px; }
+#input { flex: 1; min-width: 0; max-height: 160px; padding: 4px 0; border: 0; background: none; box-shadow: none; resize: none; font-size: 14px; line-height: 20px; }
 #send { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 14px; background: var(--macotron-accent); color: #fff; font-size: 16px; line-height: 28px; }
 #send:disabled { opacity: 0.35; cursor: default; }
-#source { align-self: center; max-width: 100%; padding: 2px 8px; background: none; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-button:focus-visible { outline: 2px solid var(--macotron-accent); outline-offset: 2px; }
+#source { align-self: flex-start; field-sizing: content; width: auto; max-width: 100%; box-shadow: none; margin-left: 9px; padding: 2px 20px 2px 8px; border: 0; border-radius: 6px; appearance: none; background: no-repeat right 7px center / 7px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12' fill='none' stroke='%238e8e93' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 4.5 4 2l2.5 2.5M1.5 7.5 4 10l2.5-2.5'/%3E%3C/svg%3E"); font-size: 11px; text-overflow: ellipsis; }
+#source:hover { background-color: light-dark(rgba(0,0,0,0.05), rgba(255,255,255,0.08)); }
+button:focus-visible, #source:focus-visible { outline: 2px solid var(--macotron-accent); outline-offset: 2px; }
 </style>
 <div id="log" class="grow scroll" role="log" aria-label="Conversation"></div>
+<select id="source" class="muted" aria-label="Answers come from" title="Where answers come from"></select>
 <div id="composer">
-  <textarea id="input" autofocus rows="1" placeholder="Ask anything" aria-label="Ask anything"></textarea>
+  <textarea id="input" autofocus rows="1" placeholder="Message" aria-label="Message"></textarea>
   <button id="send"></button>
 </div>
-<button id="source" class="muted" title="Change in Settings"></button>
 <script>
 const $ = (id) => document.getElementById(id);
 const post = (message) => window.webkit.messageHandlers.macotron.postMessage(message);
 const log = $("log"), input = $("input"), send = $("send");
 let busy = false;
 let live = null;
+let source = null;
 
 function el(className, text) {
   const node = document.createElement("div");
@@ -214,7 +227,12 @@ window.__macotronReceive = (data) => {
   if (data.type !== "show") return;
   busy = data.busy;
   log.setAttribute("aria-busy", busy);
-  $("source").textContent = data.source;
+  source = data.source;
+  // Once: the list cannot change while the page is open, but its menu may be.
+  if (!$("source").length) {
+    $("source").append(...data.sources.map((s) => new Option(s.label, s.id)), document.createElement("hr"), new Option("Set Up Sources…", ""));
+  }
+  if ($("source").value !== source) $("source").value = source;
   document.body.classList.toggle("empty", !data.messages.length);
   keepingPlace(data.jump, () => {
     const nodes = data.messages.map((m) => {
@@ -253,7 +271,12 @@ document.onkeydown = (e) => {
   // A held Escape that stopped a reply must not go on to close the panel.
   if (busy) post({ type: "stop" }); else if (!e.repeat) window.macotronClose();
 };
-$("source").onclick = () => post({ type: "settings" });
+$("source").onchange = (e) => {
+  post(e.target.value ? { type: "source", id: e.target.value } : { type: "settings" });
+  // "Set Up Sources…" is not a source, so go back to the one in use.
+  if (!e.target.value) e.target.value = source;
+  input.focus();
+};
 // A followed link would replace this page.
 log.onclick = (e) => {
   const link = e.target.closest("a");

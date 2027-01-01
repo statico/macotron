@@ -411,7 +411,8 @@ a git repository. If it is, commit to that repository. Git is optional.
 Plugins may call `macotron.ai.claude()`, `macotron.ai.anthropic()`,
 `macotron.ai.gemini()`, `macotron.ai.openai()`, `macotron.ai.cli()`, or
 `macotron.ai.local()`. To let the user pick the source, use
-`options: macotron.ai.options()` and `macotron.ai.fromOptions(opts)`.
+`options: macotron.ai.options()` and `macotron.ai.fromOptions(opts)`, which
+returns a list: one client per source that is on, each with `id` and `label`.
 Show replies in a panel with `macotron.markdown.html(text)`.
 Prefer a `password` option for API keys (the user sets it in Settings).
 `macotron.keychain` also works, but its keys are per plugin: one plugin cannot

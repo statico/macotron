@@ -526,19 +526,23 @@ declare const macotron: {
         cli(opts?: { tool?: "claude" | "codex"; model?: string }): AIClient;
         local(): AIClient;
         /**
-         * Plugin options that let the user pick where answers come from: on
-         * device, a command-line tool, a hosted service, or a local server.
+         * Plugin options that let the user turn on the sources answers can come
+         * from: on device, command-line tools, hosted services, local servers.
          * Spread them into `options`, then pass the result of
          * `macotron.plugin()` to `fromOptions()`.
          *
          * @example
          * const opts = macotron.plugin({ title: "Ask", options: macotron.ai.options() });
-         * const ai = macotron.ai.fromOptions(opts);
+         * const [ai] = macotron.ai.fromOptions(opts);
          * const reply = await ai.chat("Hello");
          */
         options(): Record<string, MacotronPluginOption>;
-        /** The client the user picked. `label` names it, such as "Groq · openai/gpt-oss-120b". */
-        fromOptions(opts: Record<string, any>): AIClient & { label: string };
+        /**
+         * A client for each source that is on, or the on-device model when none
+         * is. `label` names it, such as "Groq · openai/gpt-oss-120b". Save `id`,
+         * such as "groq", to remember which one the user picked.
+         */
+        fromOptions(opts: Record<string, any>): (AIClient & { id: string; label: string })[];
     };
 
     markdown: {
@@ -1180,6 +1184,7 @@ declare const macotron: {
      * and optional `required` (Settings shows a "Needs setup" hint while unset;
      * commands are not blocked). `showIf: { source: "openai" }` hides an option
      * until the option it names holds that value, or one of a list of values.
+     * `showIf: { advanced: true }` follows a checkbox.
      *
      * Users configure values in Macotron Settings → Plugins. Never write real
      * secrets into settings.json or plugin source.
@@ -1238,7 +1243,7 @@ type MacotronPermission =
 
 type MacotronPluginOption = {
     /** Show this option only while every named option holds the value, or one of the values. */
-    showIf?: Record<string, string | string[]>;
+    showIf?: Record<string, string | boolean | string[]>;
 } & (
     | { type: "string"; label: string; default?: string; required?: boolean; placeholder?: string; help?: string }
     | { type: "text"; label: string; default?: string; required?: boolean; placeholder?: string; help?: string }

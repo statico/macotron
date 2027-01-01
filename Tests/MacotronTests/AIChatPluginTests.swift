@@ -33,18 +33,19 @@ struct AIChatPluginTests {
       },
       ai: {
         options: () => ({}),
-        fromOptions: () => ({
-          label: "Fake",
-          chat: text => new Promise((ok, no) => { titles.push({ text, ok, no }); }),
+        fromOptions: () => ["one", "two"].map(id => ({
+          id, label: "Fake " + id,
+          chat: text => new Promise((ok, no) => { titles.push({ text, ok, no, id }); }),
           stream: (messages, o) => {
             calls.push(messages.map(m => m.role[0] + ":" + m.content).join());
+            model.id = id;
             let no;
             const promise = new Promise((ok, fail) => { model.end = ok; no = model.fail = fail; });
             promise.cancel = () => { model.cancelled = true; no("Cancelled"); };
             model.say = o.onChunk;
             return promise;
           },
-        }),
+        })),
       },
     };
     """
@@ -97,6 +98,33 @@ struct AIChatPluginTests {
         let engine = try load(plugin)
         js(engine, "['https://a.b', 'file:///etc/passwd', 'macotron://x', undefined].forEach(url => page({ type: 'link', url }));")
         #expect(js(engine, "opened.join()") == "https://a.b")
+    }
+
+    @Test("a follow-up goes to the source picked in the chat", arguments: ["quick-ai-chat.js", "ai-chats.js"])
+    func pickSource(plugin: String) throws {
+        let engine = try load(plugin)
+        js(engine, "page({ type: 'send', text: 'one' });")
+        // Picked during a reply, a source is for the next message.
+        js(engine, "page({ type: 'source', id: 'two' }); page({ type: 'source', id: 'gone' });")
+        #expect(js(engine, "model.id + last().source") == (plugin == "ai-chats.js" ? "onetwo" : "oneone"))
+        js(engine, "model.end('1');")
+        js(engine, "page({ type: 'send', text: 'two' });")
+        #expect(js(engine, "model.id + last().source + calls.length") == "twotwo2")
+        // The pick is still there after a restart.
+        let restarted = try load(plugin, store: js(engine, "JSON.stringify(store)"))
+        #expect(js(restarted, "last().source") == "two")
+    }
+
+    @Test("each saved chat keeps its source, and a new one starts with the last pick")
+    func chatsKeepTheirSource() throws {
+        let engine = try load("ai-chats.js")
+        js(engine, "page({ type: 'send', text: 'private' }); model.end('ok'); var first = last().activeId;")
+        js(engine, "page({ type: 'open', id: null }); page({ type: 'source', id: 'two' }); page({ type: 'send', text: 'b' });")
+        #expect(js(engine, "model.id + last().source") == "twotwo")
+        js(engine, "page({ type: 'open', id: first });")
+        #expect(js(engine, "last().source") == "one")
+        js(engine, "page({ type: 'open', id: null });")
+        #expect(js(engine, "last().source") == "two")
     }
 
     @Test("quick chat forgets everything when its panel closes, and saves nothing")

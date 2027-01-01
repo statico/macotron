@@ -270,7 +270,7 @@ const CARDS = [
     ["Pomodoro", "A 25-minute focus timer."],
     ["Present Mode", "Hide desktop icons for a talk."],
     ["Profiles", "Light mode at home, dark mode at work."],
-    ["Quick AI Chat", "Ask in a small panel. Nothing is saved."],
+    ["Quick AI Chat", "Ask in a small panel. Chats are not saved."],
     ["Regex Workbench", "Test a pattern against a haystack."],
     ["Screen Effects", "Night vision, extra dark, Night Shift."],
     ["Screen Summary", "Summarize a selection with Claude."],

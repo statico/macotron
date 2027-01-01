@@ -124,17 +124,15 @@ struct AISourcesTests {
         let engine = try engine()
         #expect(read(engine, """
             const o = macotron.ai.options();
-            Object.keys(o).filter(k => o[k].showIf && o[k].showIf.source === "groq").join()
+            Object.keys(o).filter(k => o[k].showIf && o[k].showIf.groq === true).join()
             """) == "groqKey,groqModel")
         #expect(read(engine, """
-            const pick = (o) => { const c = macotron.ai.fromOptions(o); return [c.label, c._apiKey, c._model, c._baseURL].join("|"); };
-            [pick({}), pick({ source: "gone" }),
-             pick({ source: "groq", groqKey: " g\\n", openaiKey: "o" }),
-             pick({ source: "anthropic", anthropicKey: "a", anthropicModel: "m" }),
-             pick({ source: "groq", openaiKey: "o" }),
-             pick({ source: "custom", customKey: "c" })].join("\\n")
+            const pick = (o) => macotron.ai.fromOptions(o).map(c => [c.label, c._apiKey, c._model, c._baseURL].join("|")).join("\\n");
+            [pick({}),
+             pick({ groq: true, groqKey: " g\\n", openaiKey: "o", anthropic: true, anthropicKey: "a", anthropicModel: "m" }).split("\\n").reverse().join("\\n"),
+             pick({ groq: true, openaiKey: "o" }),
+             pick({ custom: true, customKey: "c" })].join("\\n")
             """) == """
-            On-device|||
             On-device|||
             Groq · openai/gpt-oss-120b|g|openai/gpt-oss-120b|https://api.groq.com/openai/v1
             Anthropic · m|a|m|
@@ -148,7 +146,7 @@ struct AISourcesTests {
         let engine = try engine()
         _ = read(engine, """
             globalThis.out = "";
-            macotron.ai.fromOptions({ source: "custom", customKey: "secret" }).chat("hi")
+            macotron.ai.fromOptions({ custom: true, customKey: "secret" })[0].chat("hi")
                 .then(t => { out = "ok:" + t; }, e => { out = String(e); });
             """)
         #expect(try await settled(engine).hasPrefix("No base URL is set."))
@@ -167,7 +165,7 @@ struct AISourcesTests {
         let engine = try engine()
         _ = read(engine, """
             globalThis.out = ""; globalThis.chunks = [];
-            macotron.ai.fromOptions({ source: "custom", customURL: "http://127.0.0.1:\(server.port)/v1/" })
+            macotron.ai.fromOptions({ custom: true, customURL: "http://127.0.0.1:\(server.port)/v1/" })[0]
                 .stream("hi", { onChunk: c => chunks.push(c) })
                 .then(t => { out = t + "|" + chunks.join(); }, e => { out = "failed:" + e; });
             """)
@@ -252,13 +250,16 @@ struct PluginOptionsTests {
             "source": ["default": "local"],
             "key": ["showIf": ["source": "openai"]],
             "url": ["showIf": ["source": ["ollama", "custom"]]],
+            "groq": ["default": false],
+            "groqKey": ["showIf": ["groq": true]],
         ]
         func visible(_ settings: [String: Any]) -> [String] {
             defs.keys.sorted().filter { PluginOptions.isVisible(defs[$0]!, in: defs, settings: settings) }
         }
-        #expect(visible([:]) == ["source"])
-        #expect(visible(["source": "openai"]) == ["key", "source"])
-        #expect(visible(["source": "custom"]) == ["source", "url"])
+        #expect(visible([:]) == ["groq", "source"])
+        #expect(visible(["source": "openai"]) == ["groq", "key", "source"])
+        #expect(visible(["source": "custom"]) == ["groq", "source", "url"])
+        #expect(visible(["groq": true]) == ["groq", "groqKey", "source"])
     }
 }
 

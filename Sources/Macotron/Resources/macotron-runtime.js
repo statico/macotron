@@ -77,51 +77,51 @@ var $$__aiSources = [
 ];
 
 if (macotron.ai) {
+    // One checkbox per source, with the fields of each one that is on below it.
     macotron.ai.options = function() {
-        var options = {
-            source: {
-                type: "dropdown",
-                label: "Answers come from",
-                default: "local",
-                choices: $$__aiSources.map(function(s) { return { value: s.id, label: s.name }; }),
-            },
-        };
+        var options = {};
         $$__aiSources.forEach(function(s) {
-            var showIf = { source: s.id };
+            var name = s.short || s.name;
+            var showIf = {};
+            showIf[s.id] = true;
+            options[s.id] = { type: "boolean", label: s.name, default: s.id === "local" };
             if (s.local) options[s.id + "URL"] = {
-                type: "string", label: "Base URL", placeholder: s.url || "https://example.com/v1", showIf: showIf,
+                type: "string", label: name + " base URL", placeholder: s.url || "https://example.com/v1", showIf: showIf,
                 help: "The address before /chat/completions.",
             };
             if (s.id !== "local" && !s.tool) options[s.id + "Key"] = {
-                type: "password", label: (s.short || s.name) + " API key" + (s.local ? " (optional)" : ""), showIf: showIf,
+                type: "password", label: name + " API key" + (s.local ? " (optional)" : ""), showIf: showIf,
             };
             if (s.id !== "local") options[s.id + "Model"] = {
-                type: "string", label: "Model", showIf: showIf,
+                type: "string", label: name + " model", showIf: showIf,
                 placeholder: s.model || (s.tool ? "The tool's own default" : "The first one the server lists"),
             };
         });
         return options;
     };
 
+    // A client for each source that is on. Never empty: with none on, it is the
+    // on-device model.
     macotron.ai.fromOptions = function(opts) {
         opts = opts || {};
-        var s = $$__aiSources.find(function(s) { return s.id === opts.source; }) || $$__aiSources[0];
-        var model = String(opts[s.id + "Model"] || "").trim() || s.model;
-        var apiKey = opts[s.id + "Key"];
-        var client;
-        if (s.id === "local") client = macotron.ai.local();
-        else if (s.tool) client = macotron.ai.cli({ tool: s.tool, model: model });
-        else if (s.id === "anthropic") client = macotron.ai.claude({ apiKey: apiKey, model: model });
-        else if (s.id === "gemini") client = macotron.ai.gemini({ apiKey: apiKey, model: model });
-        else {
+        var on = $$__aiSources.filter(function(s) { return opts[s.id] === true; });
+        return (on.length ? on : [$$__aiSources[0]]).map(function(s) {
+            var model = String(opts[s.id + "Model"] || "").trim() || s.model;
+            var apiKey = opts[s.id + "Key"];
+            var client;
+            if (s.id === "local") client = macotron.ai.local();
+            else if (s.tool) client = macotron.ai.cli({ tool: s.tool, model: model });
+            else if (s.id === "anthropic") client = macotron.ai.claude({ apiKey: apiKey, model: model });
+            else if (s.id === "gemini") client = macotron.ai.gemini({ apiKey: apiKey, model: model });
             // Without this a hosted service answers with its own, vaguer, 401.
-            if (!s.local && !String(apiKey || "").trim()) client = macotron.ai.openai({});
+            else if (!s.local && !String(apiKey || "").trim()) client = macotron.ai.openai({});
             else client = macotron.ai.openai({
                 apiKey: apiKey, model: model, baseURL: String(opts[s.id + "URL"] || "").trim() || s.url,
             });
-        }
-        client.label = (s.short || s.name) + (model ? " · " + model : "");
-        return client;
+            client.id = s.id;
+            client.label = (s.short || s.name) + (model ? " · " + model : "");
+            return client;
+        });
     };
 }
 

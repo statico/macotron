@@ -3,10 +3,11 @@
 const opts = macotron.plugin({
     title: "AI Chats",
     description: "Chat with an AI model and keep your chats.",
+    help: "Turn on each source you want to use. Then pick one above the message box.",
     options: macotron.ai.options(),
 });
 
-const ai = macotron.ai.fromOptions(opts);
+const sources = macotron.ai.fromOptions(opts);
 const PANEL = "ai-chats";
 // The AI Chat Window plugin this one replaced used the same key, so its chats carry over.
 const STORE = "macotron.ai-chat.v1";
@@ -29,7 +30,7 @@ function load() {
     const list = saved && Array.isArray(saved.chats) ? saved.chats : [];
     const chats = list.filter((c) => c && c.id && Array.isArray(c.messages) && c.messages.length);
     const activeId = saved && chats.some((c) => c.id === saved.activeId) ? saved.activeId : null;
-    return { version: 1, activeId, chats };
+    return { version: 1, activeId, source: saved && saved.source, chats };
 }
 
 function save() {
@@ -39,6 +40,13 @@ function save() {
 }
 
 const find = (id) => state.chats.find((c) => c.id === id);
+
+// Each chat keeps its own source, so a private chat does not move to a hosted
+// service when you pick one in another chat. New chats use the last one picked.
+function sourceOf(chat) {
+    const on = (id) => sources.find((s) => s.id === id);
+    return (chat && on(chat.source)) || on(state.source) || sources[0];
+}
 
 // Finished messages do not change, so each is rendered once.
 const rendered = new WeakMap();
@@ -62,7 +70,8 @@ function show(jump) {
     macotron.panel.postMessage(PANEL, {
         type: "show",
         jump: !!jump,
-        source: ai.label,
+        source: sourceOf(chat).id,
+        sources: sources.map((s) => ({ id: s.id, label: s.label })),
         activeId: chat ? chat.id : null,
         chats: state.chats.map((c) => ({ id: c.id, title: c.title, busy: runs.has(c.id) })),
         messages: chat ? chat.messages.map(view) : [],
@@ -79,7 +88,7 @@ async function reply(chat) {
     problems.delete(chat.id);
     show(true);
     try {
-        job.stream = ai.stream(chat.messages, {
+        job.stream = sourceOf(chat).stream(chat.messages, {
             onChunk: (chunk) => {
                 job.text += chunk;
                 if (painting) return;
@@ -118,7 +127,7 @@ async function nameChat(chat) {
     const start = chat.messages.slice(0, 2).map((m) => m.content.slice(0, 600)).join("\n\n");
     let title = "";
     try {
-        title = await ai.chat("Give this conversation a title of two to six words. Reply with the title only.\n\n<conversation>\n" + start + "\n</conversation>");
+        title = await sourceOf(chat).chat("Give this conversation a title of two to six words. Reply with the title only.\n\n<conversation>\n" + start + "\n</conversation>");
     } catch (err) {
         // The first words will do. The chat itself worked.
         console.warn("AI Chats: no title:", err);
@@ -141,6 +150,7 @@ function send(text) {
         state.chats.push(chat);
         state.activeId = chat.id;
     }
+    chat.source = sourceOf(chat).id;
     chat.messages.push({ role: "user", content: text });
     chat.updatedAt = Date.now();
     save();
@@ -165,6 +175,14 @@ const actions = {
         if (!chat || runs.has(chat.id)) return;
         if (chat.messages[chat.messages.length - 1].role === "assistant") chat.messages.pop();
         reply(chat);
+    },
+    source: (data) => {
+        if (!sources.some((s) => s.id === data.id)) return;
+        const chat = find(state.activeId);
+        if (chat) chat.source = data.id;
+        state.source = data.id;
+        save();
+        show();
     },
     // No id is a new chat. It joins the list with its first message.
     open: (data) => {
@@ -244,7 +262,6 @@ body { flex-direction: row; gap: 0; padding: 0; }
 #log { font-size: 14px; line-height: 1.55; }
 #thread { display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; max-width: 760px; min-height: 100%; margin: 0 auto; padding: 20px 24px 12px; }
 #thread > * { overflow-wrap: anywhere; }
-.hello { margin: auto; font-size: 17px; }
 .user {
   align-self: flex-end;
   max-width: 82%;
@@ -274,11 +291,8 @@ body { flex-direction: row; gap: 0; padding: 0; }
 .problem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: light-dark(rgba(0,0,0,0.05), rgba(255,255,255,0.08)); }
 .problem span { flex: 1 1 260px; white-space: pre-wrap; }
 .problem button { padding: 4px 10px; }
+#dock { display: flex; flex-direction: column; gap: 4px; width: calc(100% - 32px); max-width: 728px; margin: 0 auto; }
 #composer {
-  box-sizing: border-box;
-  width: calc(100% - 32px);
-  max-width: 728px;
-  margin: 0 auto;
   display: flex;
   align-items: flex-end;
   gap: 8px;
@@ -288,11 +302,12 @@ body { flex-direction: row; gap: 0; padding: 0; }
   background: light-dark(#ffffff, #2c2c2e);
 }
 #composer:focus-within { border-color: light-dark(rgba(0,0,0,0.28), rgba(255,255,255,0.34)); }
-#input { flex: 1; min-width: 0; max-height: 160px; padding: 3px 0; border: 0; background: none; box-shadow: none; resize: none; font-size: 14px; }
+#input { flex: 1; min-width: 0; max-height: 160px; padding: 4px 0; border: 0; background: none; box-shadow: none; resize: none; font-size: 14px; line-height: 20px; }
 #send { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 14px; background: var(--macotron-accent); color: #fff; font-size: 16px; line-height: 28px; }
 #send:disabled { opacity: 0.35; cursor: default; }
-#source { align-self: center; max-width: calc(100% - 32px); padding: 2px 8px; background: none; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-button:focus-visible { outline: 2px solid var(--macotron-accent); outline-offset: 2px; }
+#source { align-self: flex-start; field-sizing: content; width: auto; max-width: 100%; box-shadow: none; margin-left: 9px; padding: 2px 20px 2px 8px; border: 0; border-radius: 6px; appearance: none; background: no-repeat right 7px center / 7px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12' fill='none' stroke='%238e8e93' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 4.5 4 2l2.5 2.5M1.5 7.5 4 10l2.5-2.5'/%3E%3C/svg%3E"); font-size: 11px; text-overflow: ellipsis; }
+#source:hover { background-color: light-dark(rgba(0,0,0,0.05), rgba(255,255,255,0.08)); }
+button:focus-visible, #source:focus-visible { outline: 2px solid var(--macotron-accent); outline-offset: 2px; }
 </style>
 <nav id="side" aria-label="Chats">
   <button id="new" title="New chat (⌘N)">New Chat</button>
@@ -300,11 +315,13 @@ button:focus-visible { outline: 2px solid var(--macotron-accent); outline-offset
 </nav>
 <main id="main">
   <div id="log" class="grow scroll" role="log" aria-label="Conversation"><div id="thread"></div></div>
-  <div id="composer">
-    <textarea id="input" autofocus rows="1" placeholder="Message" aria-label="Message"></textarea>
-    <button id="send"></button>
+  <div id="dock">
+    <select id="source" class="muted" aria-label="Answers come from" title="Where answers come from"></select>
+    <div id="composer">
+      <textarea id="input" autofocus rows="1" placeholder="Message" aria-label="Message"></textarea>
+      <button id="send"></button>
+    </div>
   </div>
-  <button id="source" class="muted" title="Change in Settings"></button>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -314,6 +331,7 @@ const log = $("log"), input = $("input"), send = $("send");
 const drafts = {};
 let busy = false;
 let live = null;
+let source = null;
 let activeId = null;
 let chats = [];
 let renaming = null;
@@ -417,7 +435,12 @@ window.__macotronReceive = (data) => {
     activeId = data.activeId;
     input.value = drafts[activeId] || "";
   }
-  $("source").textContent = data.source;
+  source = data.source;
+  // Once: the list cannot change while the page is open, but its menu may be.
+  if (!$("source").length) {
+    $("source").append(...data.sources.map((s) => new Option(s.label, s.id)), document.createElement("hr"), new Option("Set Up Sources…", ""));
+  }
+  if ($("source").value !== source) $("source").value = source;
   // A reply that ends elsewhere must not wipe a title being typed.
   const list = JSON.stringify([data.chats, activeId]);
   if (list !== paintList.last) {
@@ -443,7 +466,6 @@ window.__macotronReceive = (data) => {
       nodes.push(live);
     }
     if (data.problem) nodes.push(problemBox(data.problem));
-    if (!nodes.length) nodes.push(el("hello muted", "Ask anything"));
     $("thread").replaceChildren(...nodes);
   });
   grow();
@@ -468,7 +490,12 @@ document.onkeydown = (e) => {
   if (e.metaKey && e.key === "n") { e.preventDefault(); newChat(); }
   if (e.key === "Escape" && busy && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); post({ type: "stop" }); }
 };
-$("source").onclick = () => post({ type: "settings" });
+$("source").onchange = (e) => {
+  post(e.target.value ? { type: "source", id: e.target.value } : { type: "settings" });
+  // "Set Up Sources…" is not a source, so go back to the one in use.
+  if (!e.target.value) e.target.value = source;
+  input.focus();
+};
 // A followed link would replace this page.
 log.onclick = (e) => {
   const link = e.target.closest("a");

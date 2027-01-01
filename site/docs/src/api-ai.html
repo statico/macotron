@@ -58,13 +58,13 @@ macotron.notify.toast(summary);</code></pre>
   description: "Explain the clipboard.",
   options: macotron.ai.options(),
 });
-const ai = macotron.ai.fromOptions(opts);</code></pre>
+const [ai] = macotron.ai.fromOptions(opts);</code></pre>
 
 <h3>options(): Record&lt;string, PluginOption&gt;</h3>
-<p>Returns plugin options: a menu of sources, and the key, model, and address fields that each source needs. Settings shows only the fields of the source that the user picks. To add your own options, spread it: <code>{ ...macotron.ai.options(), tone: { … } }</code>.</p>
+<p>Returns plugin options: a checkbox for each source, and the key, model, and address fields that the source needs. Settings shows the fields of a source only when its checkbox is on. At first, only the on-device model is on. To add your own options, spread it: <code>{ ...macotron.ai.options(), tone: { … } }</code>.</p>
 
-<h3>fromOptions(opts): AIClient &amp; { label: string }</h3>
-<p>Returns a client for the source that the user picked. <code>label</code> names the source and the model, such as <code>Groq · openai/gpt-oss-120b</code>, so that you can show it. Without a choice, the source is the on-device model.</p>
+<h3>fromOptions(opts): (AIClient &amp; { id: string, label: string })[]</h3>
+<p>Returns a list with one client for each source that is on. If no source is on, the list has only the on-device model, so it is never empty. To use one source, take the first client. To offer a choice, show each <code>label</code>, such as <code>Groq · openai/gpt-oss-120b</code>, and save the <code>id</code> of the client that the user picks.</p>
 
 <h2>API keys</h2>
 <p>Macotron has no global AI key setting. A cloud client uses only the <code>apiKey</code> you pass to its factory. Without one, requests to a hosted service reject with <code>No API key is set. Add one in Settings → Plugins.</code></p>
