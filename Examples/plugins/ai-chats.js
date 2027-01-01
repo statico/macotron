@@ -416,12 +416,15 @@ function chatRow(chat) {
   remove.textContent = "✕";
   remove.setAttribute("aria-label", "Delete " + chat.title);
   // There is no undo, so the first click only asks, and a double-click is one click.
+  // Timed, because e.detail keeps counting up until the mouse moves or rests.
+  let asked = 0;
   remove.onclick = (e) => {
     if (remove.classList.contains("sure")) {
-      if (e.detail > 1) return;
+      if (e.timeStamp - asked < 300) return;
       post({ type: "delete", id: chat.id });
       return input.focus();
     }
+    asked = e.timeStamp;
     remove.classList.add("sure");
     remove.textContent = "Delete";
   };
