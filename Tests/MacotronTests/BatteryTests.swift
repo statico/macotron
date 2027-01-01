@@ -177,6 +177,32 @@ struct BatteryTests {
         #expect(!result.contains("31m"))
     }
 
+    @Test("compact mode shortens the menu bar text and leaves the menu alone", arguments: [
+        ("level: 89, charging: false, source: 'ac', timeToFull: 31", "N/C|0"),
+        ("level: 100, charging: true, source: 'ac', timeToFull: 0", "Full|0"),
+        ("level: 80, charging: true, source: 'ac', timeToFull: 45", "0:45|0"),
+        ("level: 32, charging: true, source: 'ac', timeToFull: 0", "Chg|0"),
+        ("level: 60, charging: false, source: 'battery', timeRemaining: 185", "3:05|0"),
+        ("level: 60, charging: false, source: 'battery', timeRemaining: -1", "Batt|0"),
+        ("level: null", "undefined|0"),
+    ])
+    func compact(battery: String, expected: String) throws {
+        let result = try PluginHarness.eval(plugin: "battery.js", mock: """
+            var statusConfig = null;
+            var macotron = {
+                plugin: () => ({ compact: true }),
+                system: { battery: () => ({ \(battery) }) },
+                menubar: { status: (id, cfg) => { statusConfig = cfg; } },
+                every: () => {},
+                command: () => {}
+            };
+            """, extra: """
+            statusConfig.subtitle + "|" + statusConfig.minWidth
+                + (statusConfig.menu.some((row) => /N\\/C|Chg|Batt$/.test(row.title)) ? " in menu" : "")
+            """)
+        #expect(result == expected)
+    }
+
     @Test("low power mode menu item turns it on and toasts")
     func lowPowerModeTurnsOn() throws {
         let engine = try PluginHarness.load(plugin: "battery.js", mock: #"""

@@ -1,6 +1,14 @@
 const opts = macotron.plugin({
     title: "Battery Meter",
     description: "Show charge level and time remaining in the menu bar.",
+    options: {
+        compact: {
+            type: "boolean",
+            label: "Compact mode",
+            help: "Take less room in the menu bar: N/C for not charging, 1:23 for 1h 23m. Click the item for the full words.",
+            default: false,
+        },
+    },
 });
 
 function minutesLabel(n) {
@@ -58,6 +66,17 @@ function subtitle(s) {
         return t ? t + " to full" : "Charging";
     }
     return minutesLabel(s.remaining) || "On battery";
+}
+
+// No wider than the "100%" above it. The bolt in the icon tells time to full
+// from time remaining.
+function compactSubtitle(s) {
+    if (s.level < 0) return undefined;
+    if (s.charged) return "Full";
+    if (s.held) return "N/C";
+    const n = s.charging ? s.toFull : s.remaining;
+    if (n > 0) return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+    return s.charging ? "Chg" : "Batt";
 }
 
 function sourceLabel(s) {
@@ -129,11 +148,11 @@ function paint() {
     const low = s.level >= 0 && s.level < 20 && !s.pluggedIn;
     macotron.menubar.status("battery", {
         title: s.level < 0 ? "AC" : s.level + "%",
-        subtitle: subtitle(s),
+        subtitle: opts.compact ? compactSubtitle(s) : subtitle(s),
         sfSymbol: s.level < 0 ? "powerplug.fill" : symbol(s.level, s.charging),
         color: low ? "red" : undefined,
         secondary: true,
-        minWidth: 56,
+        minWidth: opts.compact ? 0 : 56,
         menu: menu(s),
     });
 }
