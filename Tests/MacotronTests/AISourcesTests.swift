@@ -127,17 +127,17 @@ struct AISourcesTests {
             Object.keys(o).filter(k => o[k].showIf && o[k].showIf.groq === true).join()
             """) == "groqKey,groqModel")
         #expect(read(engine, """
-            const pick = (o) => macotron.ai.fromOptions(o).map(c => [c.label, c._apiKey, c._model, c._baseURL].join("|")).join("\\n");
+            const pick = (o) => macotron.ai.fromOptions(o).map(c => [c.id, c.label, c._apiKey, c._model, c._baseURL].join("|")).join("\\n");
             [pick({}),
              pick({ groq: true, groqKey: " g\\n", openaiKey: "o", anthropic: true, anthropicKey: "a", anthropicModel: "m" }).split("\\n").reverse().join("\\n"),
              pick({ groq: true, openaiKey: "o" }),
              pick({ custom: true, customKey: "c" })].join("\\n")
             """) == """
-            On-device|||
-            Groq · openai/gpt-oss-120b|g|openai/gpt-oss-120b|https://api.groq.com/openai/v1
-            Anthropic · m|a|m|
-            Groq · openai/gpt-oss-120b|||
-            Custom server|c||
+            local|On-device|||
+            groq|Groq · openai/gpt-oss-120b|g|openai/gpt-oss-120b|https://api.groq.com/openai/v1
+            anthropic|Anthropic · m|a|m|
+            groq|Groq · openai/gpt-oss-120b|||
+            custom|Custom server|c||
             """)
     }
 
